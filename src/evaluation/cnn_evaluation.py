@@ -258,6 +258,7 @@ def plot_confusion_matrix(
     cm: np.ndarray,
     class_names: Sequence[str] = CLASS_NAMES,
     save_path: Optional[str] = None,
+    title: str = "Confusion Matrix — CWRU 4-Class Bearing Fault Classification",
 ) -> None:
     """Generate and optionally save a confusion matrix heatmap.
 
@@ -265,6 +266,7 @@ def plot_confusion_matrix(
         cm: (num_classes, num_classes) confusion matrix array.
         class_names: Ordered class name list.
         save_path: If provided, save figure to this path.
+        title: Figure title (defaults to the CWRU title for back-compat).
     """
     fig, ax = plt.subplots(figsize=(8, 6))
     im = ax.imshow(cm, interpolation="nearest")
@@ -289,7 +291,7 @@ def plot_confusion_matrix(
 
     ax.set_ylabel("Actual Label", fontsize=12)
     ax.set_xlabel("Predicted Label", fontsize=12)
-    ax.set_title("Confusion Matrix — CWRU 4-Class Bearing Fault Classification", fontsize=13)
+    ax.set_title(title, fontsize=13)
 
     plt.tight_layout()
     if save_path:

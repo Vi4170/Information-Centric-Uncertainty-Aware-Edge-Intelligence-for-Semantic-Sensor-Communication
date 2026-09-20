@@ -134,6 +134,7 @@ def evaluate_paderborn_cnn(
         result.confusion_matrix,
         class_names=ORDERED_CLASS_NAMES,
         save_path=os.path.join(fig_dir, "paderborn_cnn_confusion_matrix.png"),
+        title="Confusion Matrix — Paderborn Bearing Fault Classification",
     )
     plot_class_performance(
         result.per_class_metrics,
