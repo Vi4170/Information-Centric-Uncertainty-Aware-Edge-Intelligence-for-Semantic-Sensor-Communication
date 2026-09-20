@@ -95,22 +95,32 @@ run_project.py    orchestrates the pipelines end-to-end in dependency order
 ```bash
 pip install -r requirements.txt
 python -m pytest -q                 # full test suite
-python run_project.py --all         # run every available pipeline stage
+python run_project.py --all         # run every available stage, incl. Paderborn/IMS experiments and multimodal
+python run_project.py --paderborn-experiments   # Paderborn CNN + VoI behaviour analysis
+python run_project.py --ims-experiments         # IMS novelty/temporal-importance analysis
+python run_project.py --multimodal              # multimodal fusion + VoI track (Tasks 31-42)
+python run_project.py --all --force             # recompute stages whose outputs already exist
 streamlit run dashboard/app.py      # visual results dashboard
 ```
 
 `run_project.py` calls existing modules directly (no reimplementation) and skips any stage whose raw
-data isn't present in the environment.
+data isn't present in the environment, or whose outputs already exist (unless `--force`).
 
 ## Status & limitations
 
-- 414 automated tests passing, 0 failing, 42 skipped (skipped tests are gated on raw XJTU-SY/MIMII-DG
+- 894 automated tests passing, 0 failing, 42 skipped (skipped tests are gated on raw XJTU-SY/MIMII-DG
   data not present in this environment, not deleted).
 - A six-stage gated continual-learning architecture has been implemented and demonstrated end-to-end on
   CWRU (buffer -> condition monitor -> versioned novelty reference -> safety/regression gate -> admission
   controller -> head-only CNN adaptation + versioned model registry). The demonstrated "new condition" was
   already a class in the CNN's trained label space, so this validates the gating mechanics, not genuine
   unseen-class learning.
+- A multimodal track (Tasks 31-42, KAIST multisensor bearing dataset) covers sensor fusion, real VoI
+  integration (`src/multimodal_pipeline/`), per-config decision-distribution reporting, VoI behaviour
+  analysis, and an end-to-end validation audit (7/7 checks pass). Caveats: predicted Misalignment/Unbalance
+  have undefined relevance and are reported as `UNDEFINED_RELEVANCE`; test-split accuracy (99-100%) is
+  inflated because the split lacks Normal/BPFI (and BPFO for current configs), so validation accuracy
+  (84.9-90.5%) is the representative figure.
 - The full cross-dataset evidence matrix, honest defensible-contribution statement, and explicit list of
   claims that must not be made are maintained as a machine-readable artifact at
   [`results/cross_dataset/task30_cross_dataset_analysis.json`](results/cross_dataset/task30_cross_dataset_analysis.json).
