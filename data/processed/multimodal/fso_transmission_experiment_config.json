@@ -1,0 +1,113 @@
+{
+  "base_seed": 42,
+  "channel_condition": "CLEAR",
+  "channel_parameters": {
+    "attenuation_db": 3.0,
+    "availability": 1.0,
+    "base_delay_s": 0.001,
+    "condition": "CLEAR",
+    "delay_jitter_s": 0.001,
+    "delayed_probability": 0.02,
+    "delivery_probability": 0.98
+  },
+  "configurations": {
+    "vibration_current": {
+      "action_counts": {
+        "NOT_SENT": 3,
+        "NO_VOI_DECISION": 7492
+      },
+      "decision_counts": {
+        "DISCARD": 3,
+        "UNDEFINED_RELEVANCE": 7492
+      },
+      "n_delayed": 0,
+      "n_delivered": 0,
+      "n_lost": 0,
+      "n_observations_considered": 7495,
+      "n_transmission_attempts": 0,
+      "received_message_bytes": 0,
+      "total_message_bytes": 0,
+      "transmission_latency_seconds": null
+    },
+    "vibration_current_temperature": {
+      "action_counts": {
+        "NO_VOI_DECISION": 7495
+      },
+      "decision_counts": {
+        "UNDEFINED_RELEVANCE": 7495
+      },
+      "n_delayed": 0,
+      "n_delivered": 0,
+      "n_lost": 0,
+      "n_observations_considered": 7495,
+      "n_transmission_attempts": 0,
+      "received_message_bytes": 0,
+      "total_message_bytes": 0,
+      "transmission_latency_seconds": null
+    },
+    "vibration_only": {
+      "action_counts": {
+        "ATTEMPTED": 749,
+        "BUFFERED": 816,
+        "NOT_SENT": 6,
+        "NO_VOI_DECISION": 7429
+      },
+      "decision_counts": {
+        "BUFFER": 816,
+        "DISCARD": 6,
+        "SUMMARY": 746,
+        "TRANSMIT": 3,
+        "UNDEFINED_RELEVANCE": 7429
+      },
+      "n_delayed": 13,
+      "n_delivered": 720,
+      "n_lost": 16,
+      "n_observations_considered": 9000,
+      "n_transmission_attempts": 749,
+      "received_message_bytes": 99459,
+      "total_message_bytes": 468826,
+      "transmission_latency_seconds": {
+        "max_s": 0.001977324934237288,
+        "mean_s": 0.0010078632470781842,
+        "median_s": 0.001,
+        "min_s": 0.001,
+        "n": 733
+      }
+    },
+    "vibration_temperature": {
+      "action_counts": {
+        "ATTEMPTED": 748,
+        "BUFFERED": 750,
+        "NOT_SENT": 2,
+        "NO_VOI_DECISION": 7493
+      },
+      "decision_counts": {
+        "BUFFER": 750,
+        "DISCARD": 2,
+        "SUMMARY": 746,
+        "TRANSMIT": 2,
+        "UNDEFINED_RELEVANCE": 7493
+      },
+      "n_delayed": 14,
+      "n_delivered": 720,
+      "n_lost": 14,
+      "n_observations_considered": 8993,
+      "n_transmission_attempts": 748,
+      "received_message_bytes": 98877,
+      "total_message_bytes": 444844,
+      "transmission_latency_seconds": {
+        "max_s": 0.0019547975965367942,
+        "mean_s": 0.0010096042288270386,
+        "median_s": 0.001,
+        "min_s": 0.001,
+        "n": 734
+      }
+    }
+  },
+  "dataset": "multimodal_kaist",
+  "note": "All delivered/lost/delayed/latency figures are SIMULATED FSO-channel results (src.communication.fso_channel), not real FSO hardware measurements. VoI scores/decisions are Task 39's real canonical-engine output, read verbatim -- never recomputed.",
+  "split": "test",
+  "task": 46,
+  "title": "FSO transmission experiment (simulated)",
+  "voi_source": "multimodal_voi_integration_results.csv (Task 39)"
+}
