@@ -8,6 +8,17 @@ from src.communication.message import (
     TransmissionState,
     build_message,
 )
+from src.communication.fso_channel import (
+    CLEAR,
+    DEGRADED,
+    UNAVAILABLE,
+    ChannelCondition,
+    ChannelOutcome,
+    ChannelParameters,
+    DeliveryOutcome,
+    PRESETS,
+    transmit,
+)
 
 __all__ = [
     "compute_communication_cost",
@@ -16,4 +27,13 @@ __all__ = [
     "MessageType",
     "TransmissionState",
     "build_message",
+    "CLEAR",
+    "DEGRADED",
+    "UNAVAILABLE",
+    "PRESETS",
+    "ChannelCondition",
+    "ChannelOutcome",
+    "ChannelParameters",
+    "DeliveryOutcome",
+    "transmit",
 ]
