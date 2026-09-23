@@ -1,0 +1,640 @@
+{
+  "base_seed": 42,
+  "conditions": {
+    "CLEAR": {
+      "vibration_current": {
+        "decision_counts": {
+          "DISCARD": 3,
+          "UNDEFINED_RELEVANCE": 7492
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 0,
+        "n_deferred": 0,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 7495,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 3
+            },
+            "n": 3,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7492
+            },
+            "n": 7492,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_current_temperature": {
+        "decision_counts": {
+          "UNDEFINED_RELEVANCE": 7495
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 0,
+        "n_deferred": 0,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 7495,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7495
+            },
+            "n": 7495,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_only": {
+        "decision_counts": {
+          "BUFFER": 816,
+          "DISCARD": 6,
+          "SUMMARY": 746,
+          "TRANSMIT": 3,
+          "UNDEFINED_RELEVANCE": 7429
+        },
+        "delivery_rate_pct": 96.1282,
+        "n_buffered": 816,
+        "n_deferred": 0,
+        "n_delayed": 13,
+        "n_delivered": 720,
+        "n_lost": 16,
+        "n_observations": 9000,
+        "n_transmission_attempts": 749,
+        "total_message_bytes": 468826,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010078632470781842,
+          "median_s": 0.001,
+          "n": 733
+        },
+        "voi_band_breakdown": {
+          "HIGH": {
+            "action_counts": {
+              "ATTEMPTED": 3
+            },
+            "n": 3,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 3,
+            "n_lost": 0
+          },
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 6
+            },
+            "n": 6,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "MEDIUM": {
+            "action_counts": {
+              "ATTEMPTED": 746,
+              "BUFFERED": 816
+            },
+            "n": 1562,
+            "n_buffered": 816,
+            "n_deferred": 0,
+            "n_delayed": 13,
+            "n_delivered": 717,
+            "n_lost": 16
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7429
+            },
+            "n": 7429,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_temperature": {
+        "decision_counts": {
+          "BUFFER": 750,
+          "DISCARD": 2,
+          "SUMMARY": 746,
+          "TRANSMIT": 2,
+          "UNDEFINED_RELEVANCE": 7493
+        },
+        "delivery_rate_pct": 96.2567,
+        "n_buffered": 750,
+        "n_deferred": 0,
+        "n_delayed": 14,
+        "n_delivered": 720,
+        "n_lost": 14,
+        "n_observations": 8993,
+        "n_transmission_attempts": 748,
+        "total_message_bytes": 444844,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010096042288270386,
+          "median_s": 0.001,
+          "n": 734
+        },
+        "voi_band_breakdown": {
+          "HIGH": {
+            "action_counts": {
+              "ATTEMPTED": 2
+            },
+            "n": 2,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 1,
+            "n_lost": 1
+          },
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 2
+            },
+            "n": 2,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "MEDIUM": {
+            "action_counts": {
+              "ATTEMPTED": 746,
+              "BUFFERED": 750
+            },
+            "n": 1496,
+            "n_buffered": 750,
+            "n_deferred": 0,
+            "n_delayed": 14,
+            "n_delivered": 719,
+            "n_lost": 13
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7493
+            },
+            "n": 7493,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      }
+    },
+    "DEGRADED": {
+      "vibration_current": {
+        "decision_counts": {
+          "DISCARD": 3,
+          "UNDEFINED_RELEVANCE": 7492
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 0,
+        "n_deferred": 0,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 7495,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 3
+            },
+            "n": 3,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7492
+            },
+            "n": 7492,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_current_temperature": {
+        "decision_counts": {
+          "UNDEFINED_RELEVANCE": 7495
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 0,
+        "n_deferred": 0,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 7495,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7495
+            },
+            "n": 7495,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_only": {
+        "decision_counts": {
+          "BUFFER": 816,
+          "DISCARD": 6,
+          "SUMMARY": 746,
+          "TRANSMIT": 3,
+          "UNDEFINED_RELEVANCE": 7429
+        },
+        "delivery_rate_pct": 40.1501,
+        "n_buffered": 816,
+        "n_deferred": 216,
+        "n_delayed": 96,
+        "n_delivered": 214,
+        "n_lost": 223,
+        "n_observations": 9000,
+        "n_transmission_attempts": 533,
+        "total_message_bytes": 468826,
+        "transmission_latency_seconds": {
+          "mean_s": 0.008231148556505065,
+          "median_s": 0.005,
+          "n": 310
+        },
+        "voi_band_breakdown": {
+          "HIGH": {
+            "action_counts": {
+              "ATTEMPTED": 2,
+              "DEFERRED": 1
+            },
+            "n": 3,
+            "n_buffered": 0,
+            "n_deferred": 1,
+            "n_delayed": 0,
+            "n_delivered": 1,
+            "n_lost": 1
+          },
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 6
+            },
+            "n": 6,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "MEDIUM": {
+            "action_counts": {
+              "ATTEMPTED": 531,
+              "BUFFERED": 816,
+              "DEFERRED": 215
+            },
+            "n": 1562,
+            "n_buffered": 816,
+            "n_deferred": 215,
+            "n_delayed": 96,
+            "n_delivered": 213,
+            "n_lost": 222
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7429
+            },
+            "n": 7429,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_temperature": {
+        "decision_counts": {
+          "BUFFER": 750,
+          "DISCARD": 2,
+          "SUMMARY": 746,
+          "TRANSMIT": 2,
+          "UNDEFINED_RELEVANCE": 7493
+        },
+        "delivery_rate_pct": 44.4874,
+        "n_buffered": 750,
+        "n_deferred": 231,
+        "n_delayed": 62,
+        "n_delivered": 230,
+        "n_lost": 225,
+        "n_observations": 8993,
+        "n_transmission_attempts": 517,
+        "total_message_bytes": 444844,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0072647458147988885,
+          "median_s": 0.005,
+          "n": 292
+        },
+        "voi_band_breakdown": {
+          "HIGH": {
+            "action_counts": {
+              "ATTEMPTED": 2
+            },
+            "n": 2,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 1,
+            "n_lost": 1
+          },
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 2
+            },
+            "n": 2,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "MEDIUM": {
+            "action_counts": {
+              "ATTEMPTED": 515,
+              "BUFFERED": 750,
+              "DEFERRED": 231
+            },
+            "n": 1496,
+            "n_buffered": 750,
+            "n_deferred": 231,
+            "n_delayed": 62,
+            "n_delivered": 229,
+            "n_lost": 224
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7493
+            },
+            "n": 7493,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      }
+    },
+    "UNAVAILABLE": {
+      "vibration_current": {
+        "decision_counts": {
+          "DISCARD": 3,
+          "UNDEFINED_RELEVANCE": 7492
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 0,
+        "n_deferred": 0,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 7495,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 3
+            },
+            "n": 3,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7492
+            },
+            "n": 7492,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_current_temperature": {
+        "decision_counts": {
+          "UNDEFINED_RELEVANCE": 7495
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 0,
+        "n_deferred": 0,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 7495,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7495
+            },
+            "n": 7495,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_only": {
+        "decision_counts": {
+          "BUFFER": 816,
+          "DISCARD": 6,
+          "SUMMARY": 746,
+          "TRANSMIT": 3,
+          "UNDEFINED_RELEVANCE": 7429
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 816,
+        "n_deferred": 749,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 9000,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 468826,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "HIGH": {
+            "action_counts": {
+              "DEFERRED": 3
+            },
+            "n": 3,
+            "n_buffered": 0,
+            "n_deferred": 3,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 6
+            },
+            "n": 6,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "MEDIUM": {
+            "action_counts": {
+              "BUFFERED": 816,
+              "DEFERRED": 746
+            },
+            "n": 1562,
+            "n_buffered": 816,
+            "n_deferred": 746,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7429
+            },
+            "n": 7429,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      },
+      "vibration_temperature": {
+        "decision_counts": {
+          "BUFFER": 750,
+          "DISCARD": 2,
+          "SUMMARY": 746,
+          "TRANSMIT": 2,
+          "UNDEFINED_RELEVANCE": 7493
+        },
+        "delivery_rate_pct": null,
+        "n_buffered": 750,
+        "n_deferred": 748,
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations": 8993,
+        "n_transmission_attempts": 0,
+        "total_message_bytes": 444844,
+        "transmission_latency_seconds": null,
+        "voi_band_breakdown": {
+          "HIGH": {
+            "action_counts": {
+              "DEFERRED": 2
+            },
+            "n": 2,
+            "n_buffered": 0,
+            "n_deferred": 2,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "LOW": {
+            "action_counts": {
+              "NOT_SENT": 2
+            },
+            "n": 2,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "MEDIUM": {
+            "action_counts": {
+              "BUFFERED": 750,
+              "DEFERRED": 746
+            },
+            "n": 1496,
+            "n_buffered": 750,
+            "n_deferred": 746,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          },
+          "UNDEFINED": {
+            "action_counts": {
+              "NO_VOI_DECISION": 7493
+            },
+            "n": 7493,
+            "n_buffered": 0,
+            "n_deferred": 0,
+            "n_delayed": 0,
+            "n_delivered": 0,
+            "n_lost": 0
+          }
+        }
+      }
+    }
+  },
+  "dataset": "multimodal_kaist",
+  "note": "All delivered/lost/delayed/latency figures are SIMULATED FSO-channel results (src.communication.fso_channel), not real FSO hardware measurements.",
+  "split": "test",
+  "task": 48,
+  "title": "FSO channel-condition analysis",
+  "voi_band_thresholds": {
+    "high_min": 0.7,
+    "low_max": 0.25
+  },
+  "voi_policy_unchanged_across_conditions": "The same decision (DISCARD/BUFFER/SUMMARY/TRANSMIT/UNDEFINED_RELEVANCE) counts recur identically in every condition below -- only the channel outcome differs."
+}

@@ -1,0 +1,13 @@
+channel_condition,fusion_config,n_observations,n_transmission_attempts,n_delivered,n_lost,n_delayed,n_buffered,n_deferred,delivery_rate_pct,total_message_bytes
+CLEAR,vibration_current,7495,0,0,0,0,0,0,,0
+CLEAR,vibration_current_temperature,7495,0,0,0,0,0,0,,0
+CLEAR,vibration_only,9000,749,720,16,13,816,0,96.1282,468826
+CLEAR,vibration_temperature,8993,748,720,14,14,750,0,96.2567,444844
+DEGRADED,vibration_current,7495,0,0,0,0,0,0,,0
+DEGRADED,vibration_current_temperature,7495,0,0,0,0,0,0,,0
+DEGRADED,vibration_only,9000,533,214,223,96,816,216,40.1501,468826
+DEGRADED,vibration_temperature,8993,517,230,225,62,750,231,44.4874,444844
+UNAVAILABLE,vibration_current,7495,0,0,0,0,0,0,,0
+UNAVAILABLE,vibration_current_temperature,7495,0,0,0,0,0,0,,0
+UNAVAILABLE,vibration_only,9000,0,0,0,0,816,749,,468826
+UNAVAILABLE,vibration_temperature,8993,0,0,0,0,750,748,,444844
