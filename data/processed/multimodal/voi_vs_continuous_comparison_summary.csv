@@ -1,0 +1,5 @@
+fusion_config,n_observations,voi_messages_sent,continuous_messages_sent,messages_sent_reduction_pct,voi_bytes_sent,continuous_bytes_sent,communication_volume_reduction_pct
+vibration_current,7495,0,7495,100.0,0,3037681,100.0
+vibration_current_temperature,7495,0,7495,100.0,0,3132520,100.0
+vibration_only,9000,749,9000,91.6778,103429,3667198,97.1796
+vibration_temperature,8993,748,8993,91.6824,103028,3731130,97.2387

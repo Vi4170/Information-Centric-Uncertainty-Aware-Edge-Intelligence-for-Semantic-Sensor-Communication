@@ -1,0 +1,156 @@
+{
+  "base_seed": 42,
+  "channel_condition": "CLEAR",
+  "configurations": {
+    "vibration_current": {
+      "comparison": {
+        "communication_volume_reduction_bytes": 3037681,
+        "communication_volume_reduction_pct": 100.0,
+        "messages_sent_reduction_count": 7495,
+        "messages_sent_reduction_pct": 100.0
+      },
+      "continuous_baseline": {
+        "bytes_received": 2920149,
+        "bytes_sent": 3037681,
+        "delayed": 148,
+        "delivered": 7205,
+        "lost": 142,
+        "messages_buffered": 0,
+        "messages_sent": 7495,
+        "observations_generated": 7495,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010106675566350712,
+          "median_s": 0.001,
+          "n": 7353
+        }
+      },
+      "voi_aware": {
+        "bytes_received": 0,
+        "bytes_sent": 0,
+        "delayed": 0,
+        "delivered": 0,
+        "lost": 0,
+        "messages_buffered": 0,
+        "messages_sent": 0,
+        "observations_generated": 7495,
+        "transmission_latency_seconds": null
+      }
+    },
+    "vibration_current_temperature": {
+      "comparison": {
+        "communication_volume_reduction_bytes": 3132520,
+        "communication_volume_reduction_pct": 100.0,
+        "messages_sent_reduction_count": 7495,
+        "messages_sent_reduction_pct": 100.0
+      },
+      "continuous_baseline": {
+        "bytes_received": 3011346,
+        "bytes_sent": 3132520,
+        "delayed": 133,
+        "delivered": 7205,
+        "lost": 157,
+        "messages_buffered": 0,
+        "messages_sent": 7495,
+        "observations_generated": 7495,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010084044435186886,
+          "median_s": 0.001,
+          "n": 7338
+        }
+      },
+      "voi_aware": {
+        "bytes_received": 0,
+        "bytes_sent": 0,
+        "delayed": 0,
+        "delivered": 0,
+        "lost": 0,
+        "messages_buffered": 0,
+        "messages_sent": 0,
+        "observations_generated": 7495,
+        "transmission_latency_seconds": null
+      }
+    },
+    "vibration_only": {
+      "comparison": {
+        "communication_volume_reduction_bytes": 3563769,
+        "communication_volume_reduction_pct": 97.1796,
+        "messages_sent_reduction_count": 8251,
+        "messages_sent_reduction_pct": 91.6778
+      },
+      "continuous_baseline": {
+        "bytes_received": 3527791,
+        "bytes_sent": 3667198,
+        "delayed": 162,
+        "delivered": 8659,
+        "lost": 179,
+        "messages_buffered": 0,
+        "messages_sent": 9000,
+        "observations_generated": 9000,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010093763930204291,
+          "median_s": 0.001,
+          "n": 8821
+        }
+      },
+      "voi_aware": {
+        "bytes_received": 99459,
+        "bytes_sent": 103429,
+        "delayed": 13,
+        "delivered": 720,
+        "lost": 16,
+        "messages_buffered": 816,
+        "messages_sent": 749,
+        "observations_generated": 9000,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010078632470781842,
+          "median_s": 0.001,
+          "n": 733
+        }
+      }
+    },
+    "vibration_temperature": {
+      "comparison": {
+        "communication_volume_reduction_bytes": 3628102,
+        "communication_volume_reduction_pct": 97.2387,
+        "messages_sent_reduction_count": 8245,
+        "messages_sent_reduction_pct": 91.6824
+      },
+      "continuous_baseline": {
+        "bytes_received": 3582176,
+        "bytes_sent": 3731130,
+        "delayed": 169,
+        "delivered": 8634,
+        "lost": 190,
+        "messages_buffered": 0,
+        "messages_sent": 8993,
+        "observations_generated": 8993,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010104022132689202,
+          "median_s": 0.001,
+          "n": 8803
+        }
+      },
+      "voi_aware": {
+        "bytes_received": 98877,
+        "bytes_sent": 103028,
+        "delayed": 14,
+        "delivered": 720,
+        "lost": 14,
+        "messages_buffered": 750,
+        "messages_sent": 748,
+        "observations_generated": 8993,
+        "transmission_latency_seconds": {
+          "mean_s": 0.0010096042288270386,
+          "median_s": 0.001,
+          "n": 734
+        }
+      }
+    }
+  },
+  "dataset": "multimodal_kaist",
+  "fairness_caveat": "The continuous baseline sends every eligible observation, including rows where Task 39's relevance was UNDEFINED (never reached the VoI engine). For vibration_current and vibration_current_temperature, test-split relevance coverage is ~0% (see Task 40), so the VoI-aware arm sends almost nothing there while the continuous baseline still attempts every observation -- a large reduction figure for those two configs reflects that known coverage gap, not a general property of VoI filtering.",
+  "note": "communication_volume_reduction_pct and messages_sent_reduction_pct are the only reduction figures reported -- both are directly measured from byte/message counts produced by the identical Task 44 FSO channel simulation applied to both arms. No energy savings or network-bandwidth savings are claimed; neither is modeled anywhere in this project.",
+  "split": "test",
+  "task": 47,
+  "title": "VoI-aware communication vs. continuous-transmission baseline"
+}
