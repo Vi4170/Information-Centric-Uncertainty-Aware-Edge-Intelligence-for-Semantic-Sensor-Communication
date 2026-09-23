@@ -19,6 +19,12 @@ from src.communication.fso_channel import (
     PRESETS,
     transmit,
 )
+from src.communication.channel_aware import (
+    CommunicationAction,
+    CommunicationOutcome,
+    attempt_buffered,
+    evaluate_communication_action,
+)
 
 __all__ = [
     "compute_communication_cost",
@@ -36,4 +42,8 @@ __all__ = [
     "ChannelParameters",
     "DeliveryOutcome",
     "transmit",
+    "CommunicationAction",
+    "CommunicationOutcome",
+    "attempt_buffered",
+    "evaluate_communication_action",
 ]
