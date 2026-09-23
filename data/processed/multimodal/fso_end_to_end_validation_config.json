@@ -1,0 +1,278 @@
+{
+  "checks": {
+    "buffer_accounting_matches_source": {
+      "check": "buffer_accounting_matches_source",
+      "mismatches": [],
+      "passed": true
+    },
+    "canonical_voi_engine_unchanged": {
+      "check": "canonical_voi_engine_unchanged",
+      "passed": true,
+      "sample_decision_mismatches": [],
+      "thresholds_unchanged": true,
+      "weights_unchanged": true
+    },
+    "continuous_baseline_fairness": {
+      "check": "continuous_baseline_fairness",
+      "configurations_with_mismatched_observation_counts": [],
+      "passed": true
+    },
+    "deterministic_reproducibility": {
+      "check": "deterministic_reproducibility",
+      "n_rows_compared": 9000,
+      "passed": true,
+      "persisted_artifact_matches_current_code_on_exact_columns": true,
+      "sample_config": "vibration_only",
+      "two_independent_runs_match_exactly": true
+    },
+    "message_integrity_sample": {
+      "check": "message_integrity_sample",
+      "mismatches": [],
+      "n_sampled": 200,
+      "non_deterministic_serializations": [],
+      "passed": true
+    },
+    "no_leakage_and_class_mapping": {
+      "check": "no_leakage_and_class_mapping",
+      "expected_labels": [
+        "Normal",
+        "BPFI",
+        "BPFO",
+        "Misalignment",
+        "Unbalance"
+      ],
+      "passed": true,
+      "predicted_labels_seen": [
+        "BPFI",
+        "BPFO",
+        "Misalignment",
+        "Normal",
+        "Unbalance"
+      ],
+      "true_labels_seen": [
+        "BPFI",
+        "BPFO",
+        "Misalignment",
+        "Normal",
+        "Unbalance"
+      ]
+    },
+    "required_artifacts_exist": {
+      "check": "required_artifacts_exist",
+      "missing": [],
+      "n_required": 7,
+      "passed": true
+    },
+    "simulation_disclaimers_present": {
+      "artifacts_missing_disclaimer": [],
+      "check": "simulation_disclaimers_present",
+      "passed": true
+    },
+    "transmission_accounting": {
+      "check": "transmission_accounting",
+      "n_continuous_baseline_records_checked": 32983,
+      "n_voi_aware_records_checked": 32983,
+      "passed": true
+    },
+    "unavailable_channel_handling": {
+      "check": "unavailable_channel_handling",
+      "configurations_with_violations": [],
+      "passed": true
+    }
+  },
+  "failed_checks": [],
+  "final_research_audit": {
+    "are_all_experiments_reproducible": "Yes for the simulation layer: every experiment records its base_seed and channel parameters, and re-running with the same seed reproduces the same results (verified live in this task for one fusion configuration). Not applicable to the underlying KAIST sensor recordings, which are fixed real data, not resampled.",
+    "are_communication_savings_actually_measured": "Yes, as directly-measured quantities: number of messages sent and total message bytes, compared between the VoI-aware and continuous-transmission arms (Task 47). Reported as 'communication volume reduction' / 'messages sent reduction', never as bandwidth savings.",
+    "are_energy_savings_measured": "No. Energy is not modeled anywhere in this project; no energy figure is reported.",
+    "is_fso_real_hardware_or_simulated": "Simulated only. No FSO hardware exists in this project.",
+    "is_receiver_side_semantic_reconstruction_implemented": "No. The channel model reports DELIVERED/LOST/DELAYED for a message as a whole; no semantic reconstruction, decoding, or fidelity-of-reconstruction step exists.",
+    "is_task_fidelity_measured": "No. No measure of downstream task accuracy loss from reduced communication is computed.",
+    "is_there_any_train_test_leakage": "None found by the reused Task 36/40 leakage checks, re-run in this task's own verify_no_leakage_and_class_mapping check.",
+    "was_the_canonical_voi_engine_modified": "No. Verified in this task: default weights (0.30/0.05/0.35/0.20/0.10) and thresholds (0.25/0.50/0.70) are unchanged, and evaluate_decision() still maps sample scores to the expected actions.",
+    "were_any_existing_validated_results_changed": "No. Tasks 39-42's artifacts were not modified; Tasks 43-49 only read them.",
+    "what_remains_simulation_only": "The entire FSO channel (attenuation, delivery probability, delay) is a labelled SIMULATION PARAMETER set (src/communication/fso_channel.py), not calibrated against any real optical link, atmospheric data, or hardware test.",
+    "what_was_actually_implemented": "A communication-layer message architecture (Task 43), a seeded FSO channel SIMULATION with CLEAR/DEGRADED/UNAVAILABLE conditions (Task 44), channel-aware orchestration connecting VoI decisions to that channel (Task 45), a transmission experiment run over Task 39's real VoI decisions (Task 46), a fair VoI-vs-continuous baseline comparison (Task 47), a per-channel-condition analysis (Task 48), and this end-to-end audit (Task 49).",
+    "what_was_actually_measured": "Decision/action counts, transmission attempts, delivered/lost/delayed counts, message byte sizes, and simulated latency -- all produced by running real Task 39 VoI output through the deterministic, seeded channel simulation. These are measurements of the simulation's own behaviour, not of any physical channel.",
+    "which_claims_can_safely_be_made_in_the_presentation": "That an information-aware communication policy was evaluated through a reproducible, seeded FSO-channel simulation rather than stopping at a VoI score; that it sends measurably fewer messages and bytes than a continuous-transmission baseline over the same observation sequence and channel; and that high-VoI observations are preserved (deferred, not lost) when the simulated channel is unavailable.",
+    "which_claims_must_be_presented_as_future_work": "Any claim of real FSO hardware validation, measured energy savings, measured task-fidelity impact, or receiver-side semantic reconstruction -- none of these exist in this project and must be explicitly future work, not implied results."
+  },
+  "not_applicable_checks": {
+    "adaptation_leakage": "Gated continual-learning adaptation (Task 25) is a CWRU-specific experiment; the multimodal track has no adaptation buffer, so there is no adaptation leakage to check here."
+  },
+  "pipeline_and_communication_experiment_validated": true,
+  "pipeline_stages_validated": [
+    "sensor",
+    "preprocessing",
+    "representation",
+    "fusion",
+    "prediction",
+    "novelty",
+    "uncertainty",
+    "relevance",
+    "temporal_importance",
+    "communication_cost",
+    "canonical_voi",
+    "communication_decision",
+    "message_formation",
+    "fso_channel",
+    "receiver"
+  ],
+  "result_artifact": {
+    "base_seed": 42,
+    "channel_configuration": {
+      "attenuation_db": 3.0,
+      "availability": 1.0,
+      "base_delay_s": 0.001,
+      "condition": "CLEAR",
+      "delay_jitter_s": 0.001,
+      "delayed_probability": 0.02,
+      "delivery_probability": 0.98
+    },
+    "continuous_baseline_comparison_available": true,
+    "continuous_baseline_summary": {
+      "vibration_current": {
+        "communication_volume_reduction_bytes": 3037681,
+        "communication_volume_reduction_pct": 100.0,
+        "messages_sent_reduction_count": 7495,
+        "messages_sent_reduction_pct": 100.0
+      },
+      "vibration_current_temperature": {
+        "communication_volume_reduction_bytes": 3132520,
+        "communication_volume_reduction_pct": 100.0,
+        "messages_sent_reduction_count": 7495,
+        "messages_sent_reduction_pct": 100.0
+      },
+      "vibration_only": {
+        "communication_volume_reduction_bytes": 3563769,
+        "communication_volume_reduction_pct": 97.1796,
+        "messages_sent_reduction_count": 8251,
+        "messages_sent_reduction_pct": 91.6778
+      },
+      "vibration_temperature": {
+        "communication_volume_reduction_bytes": 3628102,
+        "communication_volume_reduction_pct": 97.2387,
+        "messages_sent_reduction_count": 8245,
+        "messages_sent_reduction_pct": 91.6824
+      }
+    },
+    "dataset": "multimodal_kaist",
+    "per_configuration": {
+      "vibration_current": {
+        "action_counts": {
+          "NOT_SENT": 3,
+          "NO_VOI_DECISION": 7492
+        },
+        "decision_counts": {
+          "DISCARD": 3,
+          "UNDEFINED_RELEVANCE": 7492
+        },
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations_considered": 7495,
+        "n_transmission_attempts": 0,
+        "received_message_bytes": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null
+      },
+      "vibration_current_temperature": {
+        "action_counts": {
+          "NO_VOI_DECISION": 7495
+        },
+        "decision_counts": {
+          "UNDEFINED_RELEVANCE": 7495
+        },
+        "n_delayed": 0,
+        "n_delivered": 0,
+        "n_lost": 0,
+        "n_observations_considered": 7495,
+        "n_transmission_attempts": 0,
+        "received_message_bytes": 0,
+        "total_message_bytes": 0,
+        "transmission_latency_seconds": null
+      },
+      "vibration_only": {
+        "action_counts": {
+          "ATTEMPTED": 749,
+          "BUFFERED": 816,
+          "NOT_SENT": 6,
+          "NO_VOI_DECISION": 7429
+        },
+        "decision_counts": {
+          "BUFFER": 816,
+          "DISCARD": 6,
+          "SUMMARY": 746,
+          "TRANSMIT": 3,
+          "UNDEFINED_RELEVANCE": 7429
+        },
+        "n_delayed": 13,
+        "n_delivered": 720,
+        "n_lost": 16,
+        "n_observations_considered": 9000,
+        "n_transmission_attempts": 749,
+        "received_message_bytes": 99459,
+        "total_message_bytes": 468826,
+        "transmission_latency_seconds": {
+          "max_s": 0.001977324934237288,
+          "mean_s": 0.0010078632470781842,
+          "median_s": 0.001,
+          "min_s": 0.001,
+          "n": 733
+        }
+      },
+      "vibration_temperature": {
+        "action_counts": {
+          "ATTEMPTED": 748,
+          "BUFFERED": 750,
+          "NOT_SENT": 2,
+          "NO_VOI_DECISION": 7493
+        },
+        "decision_counts": {
+          "BUFFER": 750,
+          "DISCARD": 2,
+          "SUMMARY": 746,
+          "TRANSMIT": 2,
+          "UNDEFINED_RELEVANCE": 7493
+        },
+        "n_delayed": 14,
+        "n_delivered": 720,
+        "n_lost": 14,
+        "n_observations_considered": 8993,
+        "n_transmission_attempts": 748,
+        "received_message_bytes": 98877,
+        "total_message_bytes": 444844,
+        "transmission_latency_seconds": {
+          "max_s": 0.0019547975965367942,
+          "mean_s": 0.0010096042288270386,
+          "median_s": 0.001,
+          "min_s": 0.001,
+          "n": 734
+        }
+      }
+    },
+    "sensor_configurations": [
+      "vibration_current",
+      "vibration_current_temperature",
+      "vibration_only",
+      "vibration_temperature"
+    ],
+    "split": "test",
+    "voi_configuration": {
+      "thresholds": {
+        "buffer_max": 0.5,
+        "discard_max": 0.25,
+        "summary_max": 0.7
+      },
+      "weights": {
+        "novelty": 0.3,
+        "resource_cost": 0.1,
+        "task_relevance": 0.35,
+        "temporal_importance": 0.2,
+        "uncertainty": 0.05
+      }
+    }
+  },
+  "task": 49,
+  "title": "End-to-end FSO validation"
+}
