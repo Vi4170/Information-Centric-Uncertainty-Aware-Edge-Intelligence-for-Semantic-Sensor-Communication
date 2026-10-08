@@ -50,6 +50,7 @@ from src.multimodal_pipeline.communication_decision import (
     verify_decisions_match_canonical_policy,
     verify_undefined_relevance_never_fabricated,
 )
+from src.multimodal_pipeline.voi_integration import UNDEFINED_RELEVANCE_DECISION
 from src.multimodal_pipeline.fso_transmission_experiment import (
     DATASET_NAME,
     DEFAULT_SEED,
@@ -218,10 +219,22 @@ def build_comparison_report(
         continuous_summary = _arm_summary(continuous_group)
         comparison = _compare_arms(voi_summary, continuous_summary)
 
+        n_no_decision = int((voi_group["decision"] == UNDEFINED_RELEVANCE_DECISION).sum())
+        n_decided = len(voi_group) - n_no_decision
+        coverage = {
+            "n_without_voi_decision": n_no_decision,
+            "pct_without_voi_decision": round(100.0 * n_no_decision / len(voi_group), 4) if len(voi_group) else None,
+            "n_with_voi_decision": n_decided,
+            "pct_sent_among_decided": (
+                round(100.0 * voi_summary["messages_sent"] / n_decided, 4) if n_decided else None
+            ),
+        }
+
         per_config[config_name] = {
             "voi_aware": voi_summary,
             "continuous_baseline": continuous_summary,
             "comparison": comparison,
+            "decision_coverage": coverage,
         }
         summary_rows.append(
             {
@@ -248,11 +261,14 @@ def build_comparison_report(
         ),
         "fairness_caveat": (
             "The continuous baseline sends every eligible observation, including rows where Task 39's "
-            "relevance was UNDEFINED (never reached the VoI engine). For vibration_current and "
-            "vibration_current_temperature, test-split relevance coverage is ~0% (see Task 40), so "
-            "the VoI-aware arm sends almost nothing there while the continuous baseline still attempts "
-            "every observation -- a large reduction figure for those two configs reflects that known "
-            "coverage gap, not a general property of VoI filtering."
+            "relevance was UNDEFINED (predicted Misalignment/Unbalance; never reached the VoI engine, so "
+            "the VoI-aware arm sends nothing for them). Most of the reduction in EVERY configuration "
+            "comes from these rows, not from VoI filtering: test-split decision coverage is ~17% for "
+            "vibration_only, ~17% for vibration_temperature and ~0% for vibration_current and "
+            "vibration_current_temperature (see Task 40). Per-configuration numbers are in each "
+            "configuration's 'decision_coverage' block; 'pct_sent_among_decided' is the send rate "
+            "among observations that actually received a VoI decision and is the fairer measure of "
+            "the filter itself."
         ),
         "dataset": DATASET_NAME,
         "split": split,

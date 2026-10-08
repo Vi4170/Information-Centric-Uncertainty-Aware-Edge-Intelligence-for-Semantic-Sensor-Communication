@@ -155,3 +155,15 @@ def test_real_artifact_comparison_single_config():
     # Continuous baseline attempts every observation; VoI-aware only attempts
     # SUMMARY/TRANSMIT-decided ones, so it must never send more.
     assert info["voi_aware"]["messages_sent"] <= info["continuous_baseline"]["messages_sent"]
+
+
+def test_decision_coverage_reports_rows_without_voi_decision():
+    rows = [DISCARD_ROW, BUFFER_ROW, TRANSMIT_ROW, UNDEFINED_ROW]
+    voi_df = pd.DataFrame([run_observation(r, CLEAR, seed=i) for i, r in enumerate(rows)])
+    continuous_df = pd.DataFrame([run_continuous_observation(r, CLEAR, seed=i) for i, r in enumerate(rows)])
+    report, _ = build_comparison_report(voi_df, continuous_df, CLEAR, split="test", base_seed=0)
+    cov = report["configurations"]["cfg"]["decision_coverage"]
+    assert cov["n_without_voi_decision"] == 1
+    assert cov["n_with_voi_decision"] == 3
+    assert cov["pct_sent_among_decided"] == round(100.0 * 1 / 3, 4)  # only TRANSMIT_ROW is sent
+    assert "EVERY configuration" in report["fairness_caveat"]
