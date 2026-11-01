@@ -1,0 +1,11 @@
+# Runtime-only dependencies for the edge device (Raspberry Pi 5, 64-bit Debian, Python 3.11).
+# Pinned to the exact versions the models and results were produced with on the development laptop.
+# Left out vs requirements.txt: streamlit, plotly, PyMuPDF (dashboard / docs only).
+numpy==2.4.1
+pandas==3.0.5
+scipy==1.17.0
+scikit-learn==1.8.0
+matplotlib==3.10.8
+tensorflow==2.20.0
+keras==3.13.2
+nptdms==1.11.0
