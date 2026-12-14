@@ -1,0 +1,1505 @@
+{
+  "task": 50,
+  "title": "Raspberry Pi long-duration performance and thermal benchmark",
+  "measured_on": "Raspberry Pi (hardware in 'system'); not laptop measurements",
+  "system": {
+    "platform": "Linux-6.18.65+rpt-rpi-2712-aarch64-with-glibc2.41",
+    "machine": "aarch64",
+    "python": "3.13.5",
+    "device_model": "Raspberry Pi 5 Model B Rev 1.1",
+    "cpu_count": 4,
+    "cpu_max_freq_mhz": 2400.0,
+    "cpu_governor": "ondemand",
+    "loadavg_at_start": "0.82 0.69 0.50 1/310 2485",
+    "fan_cooling_device_exposed": false,
+    "ambient_temperature": "not measured",
+    "mem_total_mb": 8062.2,
+    "tensorflow_version": "2.20.0",
+    "keras_version": "3.13.2",
+    "numpy_version": "2.4.1",
+    "pandas_version": "3.0.5",
+    "scipy_version": "1.17.0"
+  },
+  "workload": {
+    "windows_file": "data/edge_demo/windows.npz",
+    "description": "Real saved sensor windows replayed back to back (maximum rate) in a loop; no sleep between windows.",
+    "duration_per_configuration_s": 900.0,
+    "idle_phase_s": 120.0,
+    "configurations": [
+      "vibration_only",
+      "vibration_current",
+      "vibration_temperature",
+      "vibration_current_temperature"
+    ],
+    "order": [
+      "vibration_only",
+      "vibration_current",
+      "vibration_temperature",
+      "vibration_current_temperature"
+    ],
+    "started_unix": 1797259557.902943,
+    "wall_clock_total_s": 4226.7
+  },
+  "configurations": {
+    "vibration_only": {
+      "configuration": "vibration_only",
+      "duration_requested_s": 900.0,
+      "elapsed_s": 900.055,
+      "complete_passes_over_demo_windows": 60,
+      "observations": {
+        "offered": 14631,
+        "processed": 14631,
+        "skipped_missing_modality": 0,
+        "failed_with_exception": 0,
+        "action_counts": {
+          "NOT_SENT": 3660,
+          "BUFFERED": 7372,
+          "ATTEMPTED": 61,
+          "NO_VOI_DECISION": 3538
+        },
+        "offered_equals_processed_plus_skipped_plus_failed": true,
+        "every_processed_window_has_one_action": true
+      },
+      "latency": {
+        "n": 14631,
+        "mean_ms": 12.625268539402638,
+        "median_ms": 12.577,
+        "p95_ms": 13.088,
+        "p99_ms": 13.2827,
+        "max_ms": 34.453,
+        "min_ms": 12.26,
+        "std_ms": 0.2932682072761969
+      },
+      "first_window_ms": 34.453,
+      "max_ms_excluding_first_20_windows": 18.801,
+      "throughput_windows_per_s": 16.255667069629034,
+      "window_duration_ms": 80.0,
+      "share_of_windows_slower_than_one_window_duration": 0.0,
+      "mean_latency_as_fraction_of_window_duration": 0.15781585674253298,
+      "realtime_note": "Descriptive only. No arrival schedule, deadline queue or concurrent load was tested.",
+      "cpu": {
+        "process_cpu_pct": {
+          "first": 100.60086209013963,
+          "last": 100.9541665906167,
+          "min": 100.54848413523457,
+          "max": 101.04223532545332,
+          "mean": 100.79662484925493
+        },
+        "system_cpu_busy_pct": {
+          "first": 25.06265664160401,
+          "last": 40.04329004329004,
+          "min": 24.968632371392722,
+          "max": 40.04329004329004,
+          "mean": 27.493075309511752
+        },
+        "cpu_count": 4,
+        "note": "process_cpu_pct can exceed 100 (multi-threaded: 100 = one core)."
+      },
+      "memory": {
+        "peak_rss_mb": 627.984375,
+        "rss_mb": {
+          "first": 609.171875,
+          "last": 627.984375,
+          "min": 609.171875,
+          "max": 627.984375,
+          "mean": 620.5842361111111
+        },
+        "rss_growth_mb_per_min_after_120s": 1.0724639854723765,
+        "rss_growth_mb_per_min_after_pending_cap_reached": "unavailable"
+      },
+      "pending_messages": {
+        "max_pending": 10000,
+        "messages_kept": 7372,
+        "pending_at_end": 7372,
+        "evicted_at_capacity": 0,
+        "overflow_occurred": false,
+        "first_overflow_at_processed_window": null,
+        "kept_equals_pending_plus_evicted": true,
+        "note": "Evicted messages are counted, never silent. No retry was attempted during the benchmark."
+      },
+      "exceptions": {
+        "count": 0,
+        "first": null
+      },
+      "determinism": {
+        "repeat_windows_compared": 14391,
+        "repeat_windows_differing_from_first_pass": 0,
+        "status": "passed",
+        "passed": true,
+        "fields": "observation_id, predicted_class, decision, novelty, uncertainty, temporal_importance, voi_score"
+      },
+      "parity_vs_offline": {
+        "passed": true,
+        "score_tolerance": 1e-05,
+        "n_compared": 14631,
+        "n_id_not_in_reference": 0,
+        "n_class_mismatch": 0,
+        "n_decision_mismatch": 0,
+        "n_score_outside_tolerance": 0,
+        "max_abs_diff": {
+          "novelty": 5.979228212549259e-08,
+          "uncertainty": 3.571565780624564e-07,
+          "temporal_importance": 3.349403999014511e-07,
+          "voi_score": 6.942237806839557e-08
+        }
+      },
+      "thermal": {
+        "temperature_c": {
+          "initial": 58.4,
+          "maximum": 69.4,
+          "final": 69.4,
+          "mean": 66.47277777777778,
+          "trend_c_per_min": 0.42133349361017736,
+          "n_samples": 450
+        }
+      },
+      "throttling": {
+        "status": "measured",
+        "throttled_raw_first": "0x0",
+        "throttled_raw_last": "0x0",
+        "any_throttle_flag_active_at_a_sample": false,
+        "n_samples_with_active_flag": 0,
+        "flags_first": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "flags_last": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "new_since_boot_flags_during_run": false,
+        "min_cpu_freq_mhz": 2400.0,
+        "note": "Active flags are sampled every 5 s, so a shorter event could be missed. 'since_boot' flags are cumulative since power-on: if one was already set at the start it cannot be attributed to this run. min_cpu_freq_mhz covers idle samples too: the 'ondemand' governor lowers the clock when idle, so a value below the maximum is not by itself throttling; compare the under-load frequency per configuration."
+      },
+      "cpu_freq_mhz": {
+        "first": 2400.0,
+        "last": 2400.0,
+        "min": 2400.0,
+        "max": 2400.0,
+        "mean": 2400.0
+      },
+      "fan_state": "unavailable",
+      "latency_vs_temperature": {
+        "status": "measured",
+        "spearman_rho": 0.07866488281418586,
+        "spearman_p": 1.5856792700846928e-21,
+        "coolest_quartile": {
+          "temp_max_c": 65.68185030947802,
+          "n": 3658,
+          "mean_ms": 12.5999912520503,
+          "median_ms": 12.577,
+          "p95_ms": 12.783,
+          "p99_ms": 13.14243,
+          "max_ms": 34.453,
+          "min_ms": 12.32,
+          "std_ms": 0.4107013330178142
+        },
+        "hottest_quartile": {
+          "temp_min_c": 67.75,
+          "n": 4936,
+          "mean_ms": 12.649672204213939,
+          "median_ms": 12.583,
+          "p95_ms": 13.13,
+          "p99_ms": 13.278,
+          "max_ms": 17.375,
+          "min_ms": 12.303,
+          "std_ms": 0.24090023020530643
+        },
+        "first_5_min_mean_ms": 12.596788772792461,
+        "last_5_min_mean_ms": 12.695837715694331
+      },
+      "per_minute": [
+        {
+          "minute": 0,
+          "n_windows": 976,
+          "mean_latency_ms": 12.60967520491803,
+          "p95_latency_ms": 12.77975,
+          "mean_temp_c": 60.543103448275865,
+          "max_temp_c": 62.8,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 1,
+          "n_windows": 976,
+          "mean_latency_ms": 12.593313524590165,
+          "p95_latency_ms": 12.77325,
+          "mean_temp_c": 63.001666666666665,
+          "max_temp_c": 64.45,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 2,
+          "n_windows": 977,
+          "mean_latency_ms": 12.595031729785056,
+          "p95_latency_ms": 12.7914,
+          "mean_temp_c": 64.45,
+          "max_temp_c": 65.55,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 3,
+          "n_windows": 976,
+          "mean_latency_ms": 12.593682377049179,
+          "p95_latency_ms": 12.78525,
+          "mean_temp_c": 65.49499999999999,
+          "max_temp_c": 66.65,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 4,
+          "n_windows": 976,
+          "mean_latency_ms": 12.592242827868851,
+          "p95_latency_ms": 12.797,
+          "mean_temp_c": 66.37500000000001,
+          "max_temp_c": 67.2,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 5,
+          "n_windows": 976,
+          "mean_latency_ms": 12.589089139344264,
+          "p95_latency_ms": 12.76975,
+          "mean_temp_c": 67.09,
+          "max_temp_c": 67.75,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 6,
+          "n_windows": 976,
+          "mean_latency_ms": 12.588754098360656,
+          "p95_latency_ms": 12.808,
+          "mean_temp_c": 67.2,
+          "max_temp_c": 67.75,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 7,
+          "n_windows": 977,
+          "mean_latency_ms": 12.592884339815765,
+          "p95_latency_ms": 12.8342,
+          "mean_temp_c": 67.475,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 8,
+          "n_windows": 976,
+          "mean_latency_ms": 12.582123975409836,
+          "p95_latency_ms": 12.77125,
+          "mean_temp_c": 67.51166666666667,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 9,
+          "n_windows": 976,
+          "mean_latency_ms": 12.56421618852459,
+          "p95_latency_ms": 12.7745,
+          "mean_temp_c": 67.53,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 10,
+          "n_windows": 975,
+          "mean_latency_ms": 12.634906666666666,
+          "p95_latency_ms": 13.126,
+          "mean_temp_c": 67.62166666666668,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 11,
+          "n_windows": 967,
+          "mean_latency_ms": 12.997391933815925,
+          "p95_latency_ms": 13.3044,
+          "mean_temp_c": 67.69500000000001,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 12,
+          "n_windows": 974,
+          "mean_latency_ms": 12.670854209445585,
+          "p95_latency_ms": 13.146700000000001,
+          "mean_temp_c": 68.08,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 13,
+          "n_windows": 976,
+          "mean_latency_ms": 12.592165983606558,
+          "p95_latency_ms": 12.79175,
+          "mean_temp_c": 68.50166666666668,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 14,
+          "n_windows": 976,
+          "mean_latency_ms": 12.586310450819674,
+          "p95_latency_ms": 12.928,
+          "mean_temp_c": 68.22666666666666,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 15,
+          "n_windows": 1,
+          "mean_latency_ms": 12.61,
+          "p95_latency_ms": 12.61,
+          "mean_temp_c": 69.4,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        }
+      ]
+    },
+    "vibration_current": {
+      "configuration": "vibration_current",
+      "duration_requested_s": 900.0,
+      "elapsed_s": 900.096,
+      "complete_passes_over_demo_windows": 49,
+      "observations": {
+        "offered": 11767,
+        "processed": 8827,
+        "skipped_missing_modality": 2940,
+        "failed_with_exception": 0,
+        "action_counts": {
+          "NOT_SENT": 2947,
+          "BUFFERED": 1911,
+          "ATTEMPTED": 1029,
+          "NO_VOI_DECISION": 2940
+        },
+        "offered_equals_processed_plus_skipped_plus_failed": true,
+        "every_processed_window_has_one_action": true
+      },
+      "latency": {
+        "n": 8827,
+        "mean_ms": 21.435806389486803,
+        "median_ms": 21.39,
+        "p95_ms": 21.82,
+        "p99_ms": 22.18296,
+        "max_ms": 46.003,
+        "min_ms": 20.989,
+        "std_ms": 0.38893323298059335
+      },
+      "first_window_ms": 46.003,
+      "max_ms_excluding_first_20_windows": 29.286,
+      "throughput_windows_per_s": 9.806737161394103,
+      "window_duration_ms": 80.0,
+      "share_of_windows_slower_than_one_window_duration": 0.0,
+      "mean_latency_as_fraction_of_window_duration": 0.26794757986858503,
+      "realtime_note": "Descriptive only. No arrival schedule, deadline queue or concurrent load was tested.",
+      "cpu": {
+        "process_cpu_pct": {
+          "first": 101.00889416792003,
+          "last": 101.2222898068493,
+          "min": 100.6977954683018,
+          "max": 101.32676826047235,
+          "mean": 101.07074677574296
+        },
+        "system_cpu_busy_pct": {
+          "first": 25.25,
+          "last": 25.433526011560694,
+          "min": 25.0,
+          "max": 38.61635220125786,
+          "mean": 27.524275730741966
+        },
+        "cpu_count": 4,
+        "note": "process_cpu_pct can exceed 100 (multi-threaded: 100 = one core)."
+      },
+      "memory": {
+        "peak_rss_mb": 622.234375,
+        "rss_mb": {
+          "first": 615.515625,
+          "last": 620.328125,
+          "min": 615.515625,
+          "max": 620.328125,
+          "mean": 618.311875
+        },
+        "rss_growth_mb_per_min_after_120s": 0.26580431902902296,
+        "rss_growth_mb_per_min_after_pending_cap_reached": "unavailable"
+      },
+      "pending_messages": {
+        "max_pending": 10000,
+        "messages_kept": 1911,
+        "pending_at_end": 1911,
+        "evicted_at_capacity": 0,
+        "overflow_occurred": false,
+        "first_overflow_at_processed_window": null,
+        "kept_equals_pending_plus_evicted": true,
+        "note": "Evicted messages are counted, never silent. No retry was attempted during the benchmark."
+      },
+      "exceptions": {
+        "count": 0,
+        "first": null
+      },
+      "determinism": {
+        "repeat_windows_compared": 8647,
+        "repeat_windows_differing_from_first_pass": 0,
+        "status": "passed",
+        "passed": true,
+        "fields": "observation_id, predicted_class, decision, novelty, uncertainty, temporal_importance, voi_score"
+      },
+      "parity_vs_offline": {
+        "passed": true,
+        "score_tolerance": 1e-05,
+        "n_compared": 8827,
+        "n_id_not_in_reference": 0,
+        "n_class_mismatch": 0,
+        "n_decision_mismatch": 0,
+        "n_score_outside_tolerance": 0,
+        "max_abs_diff": {
+          "novelty": 1.1911688235777262e-07,
+          "uncertainty": 7.450607981545091e-08,
+          "temporal_importance": 4.004226027698454e-07,
+          "voi_score": 7.792157047381565e-08
+        }
+      },
+      "thermal": {
+        "temperature_c": {
+          "initial": 61.15,
+          "maximum": 70.5,
+          "final": 68.85,
+          "mean": 67.80133333333333,
+          "trend_c_per_min": 0.27884109676754243,
+          "n_samples": 450
+        }
+      },
+      "throttling": {
+        "status": "measured",
+        "throttled_raw_first": "0x0",
+        "throttled_raw_last": "0x0",
+        "any_throttle_flag_active_at_a_sample": false,
+        "n_samples_with_active_flag": 0,
+        "flags_first": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "flags_last": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "new_since_boot_flags_during_run": false,
+        "min_cpu_freq_mhz": 2400.0,
+        "note": "Active flags are sampled every 5 s, so a shorter event could be missed. 'since_boot' flags are cumulative since power-on: if one was already set at the start it cannot be attributed to this run. min_cpu_freq_mhz covers idle samples too: the 'ondemand' governor lowers the clock when idle, so a value below the maximum is not by itself throttling; compare the under-load frequency per configuration."
+      },
+      "cpu_freq_mhz": {
+        "first": 2400.0,
+        "last": 2400.0,
+        "min": 2400.0,
+        "max": 2400.0,
+        "mean": 2400.0
+      },
+      "fan_state": "unavailable",
+      "latency_vs_temperature": {
+        "status": "measured",
+        "spearman_rho": 0.04261924658881245,
+        "spearman_p": 6.190708283040867e-05,
+        "coolest_quartile": {
+          "temp_max_c": 67.2,
+          "n": 2423,
+          "mean_ms": 21.448099463475028,
+          "median_ms": 21.395,
+          "p95_ms": 21.7778,
+          "p99_ms": 22.20534000000001,
+          "max_ms": 46.003,
+          "min_ms": 20.996,
+          "std_ms": 0.585978303730577
+        },
+        "hottest_quartile": {
+          "temp_min_c": 68.85,
+          "n": 2286,
+          "mean_ms": 21.461490813648293,
+          "median_ms": 21.411,
+          "p95_ms": 21.87725,
+          "p99_ms": 22.172,
+          "max_ms": 29.286,
+          "min_ms": 20.993,
+          "std_ms": 0.3025663020743661
+        },
+        "first_5_min_mean_ms": 21.4386946616797,
+        "last_5_min_mean_ms": 21.450078518014955
+      },
+      "per_minute": [
+        {
+          "minute": 0,
+          "n_windows": 587,
+          "mean_latency_ms": 21.489887563884157,
+          "p95_latency_ms": 21.7674,
+          "mean_temp_c": 63.31206896551725,
+          "max_temp_c": 65.0,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 1,
+          "n_windows": 588,
+          "mean_latency_ms": 21.453962585034013,
+          "p95_latency_ms": 21.77345,
+          "mean_temp_c": 65.73333333333333,
+          "max_temp_c": 67.2,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 2,
+          "n_windows": 589,
+          "mean_latency_ms": 21.418777589134127,
+          "p95_latency_ms": 21.7814,
+          "mean_temp_c": 66.76,
+          "max_temp_c": 67.2,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 3,
+          "n_windows": 588,
+          "mean_latency_ms": 21.42261394557823,
+          "p95_latency_ms": 21.768900000000002,
+          "mean_temp_c": 67.21833333333333,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 4,
+          "n_windows": 589,
+          "mean_latency_ms": 21.408404074702887,
+          "p95_latency_ms": 21.722,
+          "mean_temp_c": 67.53,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 5,
+          "n_windows": 588,
+          "mean_latency_ms": 21.451744897959184,
+          "p95_latency_ms": 21.75825,
+          "mean_temp_c": 67.91499999999999,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 6,
+          "n_windows": 589,
+          "mean_latency_ms": 21.366848896434636,
+          "p95_latency_ms": 21.6958,
+          "mean_temp_c": 68.31833333333333,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 7,
+          "n_windows": 589,
+          "mean_latency_ms": 21.404407470288625,
+          "p95_latency_ms": 21.7742,
+          "mean_temp_c": 68.55666666666666,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 8,
+          "n_windows": 588,
+          "mean_latency_ms": 21.437130952380954,
+          "p95_latency_ms": 21.8203,
+          "mean_temp_c": 68.41,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 9,
+          "n_windows": 589,
+          "mean_latency_ms": 21.432587436332767,
+          "p95_latency_ms": 21.8508,
+          "mean_temp_c": 68.42833333333333,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 10,
+          "n_windows": 588,
+          "mean_latency_ms": 21.534113945578234,
+          "p95_latency_ms": 22.0092,
+          "mean_temp_c": 69.4,
+          "max_temp_c": 70.5,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 11,
+          "n_windows": 588,
+          "mean_latency_ms": 21.47604761904762,
+          "p95_latency_ms": 21.91205,
+          "mean_temp_c": 69.125,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 12,
+          "n_windows": 588,
+          "mean_latency_ms": 21.425227891156464,
+          "p95_latency_ms": 21.76825,
+          "mean_temp_c": 69.05166666666668,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 13,
+          "n_windows": 588,
+          "mean_latency_ms": 21.445355442176876,
+          "p95_latency_ms": 21.7833,
+          "mean_temp_c": 68.94166666666666,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 14,
+          "n_windows": 590,
+          "mean_latency_ms": 21.370625423728814,
+          "p95_latency_ms": 21.6817,
+          "mean_temp_c": 68.135,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 15,
+          "n_windows": 1,
+          "mean_latency_ms": 21.392,
+          "p95_latency_ms": 21.392,
+          "mean_temp_c": 68.85,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        }
+      ]
+    },
+    "vibration_temperature": {
+      "configuration": "vibration_temperature",
+      "duration_requested_s": 900.0,
+      "elapsed_s": 900.007,
+      "complete_passes_over_demo_windows": 60,
+      "observations": {
+        "offered": 14529,
+        "processed": 14529,
+        "skipped_missing_modality": 0,
+        "failed_with_exception": 0,
+        "action_counts": {
+          "NOT_SENT": 3660,
+          "BUFFERED": 7260,
+          "NO_VOI_DECISION": 3609
+        },
+        "offered_equals_processed_plus_skipped_plus_failed": true,
+        "every_processed_window_has_one_action": true
+      },
+      "latency": {
+        "n": 14529,
+        "mean_ms": 12.752314749810722,
+        "median_ms": 12.704,
+        "p95_ms": 13.178,
+        "p99_ms": 13.418719999999999,
+        "max_ms": 35.908,
+        "min_ms": 12.33,
+        "std_ms": 0.3087950643129471
+      },
+      "first_window_ms": 35.908,
+      "max_ms_excluding_first_20_windows": 18.529,
+      "throughput_windows_per_s": 16.143205346162855,
+      "window_duration_ms": 80.0,
+      "share_of_windows_slower_than_one_window_duration": 0.0,
+      "mean_latency_as_fraction_of_window_duration": 0.15940393437263403,
+      "realtime_note": "Descriptive only. No arrival schedule, deadline queue or concurrent load was tested.",
+      "cpu": {
+        "process_cpu_pct": {
+          "first": 100.71983136987717,
+          "last": 100.87311756235697,
+          "min": 100.4412361018272,
+          "max": 101.0220404267782,
+          "mean": 100.79595981293124
+        },
+        "system_cpu_busy_pct": {
+          "first": 25.43640897755611,
+          "last": 25.102880658436213,
+          "min": 24.968632371392722,
+          "max": 38.490566037735846,
+          "mean": 27.46464606736411
+        },
+        "cpu_count": 4,
+        "note": "process_cpu_pct can exceed 100 (multi-threaded: 100 = one core)."
+      },
+      "memory": {
+        "peak_rss_mb": 622.328125,
+        "rss_mb": {
+          "first": 609.28125,
+          "last": 622.328125,
+          "min": 609.28125,
+          "max": 622.328125,
+          "mean": 616.1786111111111
+        },
+        "rss_growth_mb_per_min_after_120s": 0.8054325824553985,
+        "rss_growth_mb_per_min_after_pending_cap_reached": "unavailable"
+      },
+      "pending_messages": {
+        "max_pending": 10000,
+        "messages_kept": 7260,
+        "pending_at_end": 7260,
+        "evicted_at_capacity": 0,
+        "overflow_occurred": false,
+        "first_overflow_at_processed_window": null,
+        "kept_equals_pending_plus_evicted": true,
+        "note": "Evicted messages are counted, never silent. No retry was attempted during the benchmark."
+      },
+      "exceptions": {
+        "count": 0,
+        "first": null
+      },
+      "determinism": {
+        "repeat_windows_compared": 14289,
+        "repeat_windows_differing_from_first_pass": 0,
+        "status": "passed",
+        "passed": true,
+        "fields": "observation_id, predicted_class, decision, novelty, uncertainty, temporal_importance, voi_score"
+      },
+      "parity_vs_offline": {
+        "passed": true,
+        "score_tolerance": 1e-05,
+        "n_compared": 14529,
+        "n_id_not_in_reference": 0,
+        "n_class_mismatch": 0,
+        "n_decision_mismatch": 0,
+        "n_score_outside_tolerance": 0,
+        "max_abs_diff": {
+          "novelty": 5.9539581320766644e-08,
+          "uncertainty": 1.820008246962066e-11,
+          "temporal_importance": 2.3346896768638992e-07,
+          "voi_score": 5.581948042676643e-08
+        }
+      },
+      "thermal": {
+        "temperature_c": {
+          "initial": 60.6,
+          "maximum": 69.95,
+          "final": 68.3,
+          "mean": 67.82088888888889,
+          "trend_c_per_min": 0.193511405365735,
+          "n_samples": 450
+        }
+      },
+      "throttling": {
+        "status": "measured",
+        "throttled_raw_first": "0x0",
+        "throttled_raw_last": "0x0",
+        "any_throttle_flag_active_at_a_sample": false,
+        "n_samples_with_active_flag": 0,
+        "flags_first": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "flags_last": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "new_since_boot_flags_during_run": false,
+        "min_cpu_freq_mhz": 2400.0,
+        "note": "Active flags are sampled every 5 s, so a shorter event could be missed. 'since_boot' flags are cumulative since power-on: if one was already set at the start it cannot be attributed to this run. min_cpu_freq_mhz covers idle samples too: the 'ondemand' governor lowers the clock when idle, so a value below the maximum is not by itself throttling; compare the under-load frequency per configuration."
+      },
+      "cpu_freq_mhz": {
+        "first": 2400.0,
+        "last": 2400.0,
+        "min": 2400.0,
+        "max": 2400.0,
+        "mean": 2400.0
+      },
+      "fan_state": "unavailable",
+      "latency_vs_temperature": {
+        "status": "measured",
+        "spearman_rho": 0.1088654769530859,
+        "spearman_p": 1.4860989866509327e-39,
+        "coolest_quartile": {
+          "temp_max_c": 67.3525399358963,
+          "n": 3633,
+          "mean_ms": 12.71592017616295,
+          "median_ms": 12.673,
+          "p95_ms": 13.0694,
+          "p99_ms": 13.366799999999998,
+          "max_ms": 35.908,
+          "min_ms": 12.33,
+          "std_ms": 0.438185841913792
+        },
+        "hottest_quartile": {
+          "temp_min_c": 68.85,
+          "n": 3816,
+          "mean_ms": 12.760989517819707,
+          "median_ms": 12.708,
+          "p95_ms": 13.18325,
+          "p99_ms": 13.4238,
+          "max_ms": 18.529,
+          "min_ms": 12.442,
+          "std_ms": 0.28931877607203066
+        },
+        "first_5_min_mean_ms": 12.70191651205937,
+        "last_5_min_mean_ms": 12.775393883033685
+      },
+      "per_minute": [
+        {
+          "minute": 0,
+          "n_windows": 970,
+          "mean_latency_ms": 12.70498350515464,
+          "p95_latency_ms": 12.92355,
+          "mean_temp_c": 63.65344827586207,
+          "max_temp_c": 65.55,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 1,
+          "n_windows": 970,
+          "mean_latency_ms": 12.688434020618555,
+          "p95_latency_ms": 12.95365,
+          "mean_temp_c": 65.73333333333332,
+          "max_temp_c": 67.2,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 2,
+          "n_windows": 971,
+          "mean_latency_ms": 12.691701338825952,
+          "p95_latency_ms": 12.8995,
+          "mean_temp_c": 66.61333333333334,
+          "max_temp_c": 67.75,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 3,
+          "n_windows": 970,
+          "mean_latency_ms": 12.703451546391754,
+          "p95_latency_ms": 12.9149,
+          "mean_temp_c": 67.71333333333332,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 4,
+          "n_windows": 970,
+          "mean_latency_ms": 12.721022680412371,
+          "p95_latency_ms": 12.9811,
+          "mean_temp_c": 68.42833333333333,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 5,
+          "n_windows": 966,
+          "mean_latency_ms": 12.804237060041407,
+          "p95_latency_ms": 13.258000000000001,
+          "mean_temp_c": 68.55666666666666,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 6,
+          "n_windows": 969,
+          "mean_latency_ms": 12.722304437564501,
+          "p95_latency_ms": 13.0376,
+          "mean_temp_c": 68.86833333333334,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 7,
+          "n_windows": 970,
+          "mean_latency_ms": 12.730485567010309,
+          "p95_latency_ms": 13.07255,
+          "mean_temp_c": 68.81333333333333,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 8,
+          "n_windows": 970,
+          "mean_latency_ms": 12.7238793814433,
+          "p95_latency_ms": 13.0691,
+          "mean_temp_c": 69.125,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 9,
+          "n_windows": 964,
+          "mean_latency_ms": 12.918789419087137,
+          "p95_latency_ms": 13.34755,
+          "mean_temp_c": 68.52,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 10,
+          "n_windows": 968,
+          "mean_latency_ms": 12.771553719008265,
+          "p95_latency_ms": 13.242,
+          "mean_temp_c": 68.46499999999999,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 11,
+          "n_windows": 970,
+          "mean_latency_ms": 12.707236082474227,
+          "p95_latency_ms": 13.0404,
+          "mean_temp_c": 68.46499999999999,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 12,
+          "n_windows": 970,
+          "mean_latency_ms": 12.72729793814433,
+          "p95_latency_ms": 13.0343,
+          "mean_temp_c": 68.44666666666666,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 13,
+          "n_windows": 966,
+          "mean_latency_ms": 12.806307453416151,
+          "p95_latency_ms": 13.187,
+          "mean_temp_c": 68.09833333333333,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 14,
+          "n_windows": 964,
+          "mean_latency_ms": 12.865418049792533,
+          "p95_latency_ms": 13.30385,
+          "mean_temp_c": 67.65833333333333,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 15,
+          "n_windows": 1,
+          "mean_latency_ms": 12.613,
+          "p95_latency_ms": 12.613,
+          "mean_temp_c": 68.3,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        }
+      ]
+    },
+    "vibration_current_temperature": {
+      "configuration": "vibration_current_temperature",
+      "duration_requested_s": 900.0,
+      "elapsed_s": 900.025,
+      "complete_passes_over_demo_windows": 48,
+      "observations": {
+        "offered": 11665,
+        "processed": 8785,
+        "skipped_missing_modality": 2880,
+        "failed_with_exception": 0,
+        "action_counts": {
+          "NOT_SENT": 2940,
+          "BUFFERED": 2597,
+          "ATTEMPTED": 343,
+          "NO_VOI_DECISION": 2905
+        },
+        "offered_equals_processed_plus_skipped_plus_failed": true,
+        "every_processed_window_has_one_action": true
+      },
+      "latency": {
+        "n": 8785,
+        "mean_ms": 21.654438816163914,
+        "median_ms": 21.602,
+        "p95_ms": 22.076800000000002,
+        "p99_ms": 22.43964,
+        "max_ms": 45.579,
+        "min_ms": 21.199,
+        "std_ms": 0.40288224437202913
+      },
+      "first_window_ms": 45.579,
+      "max_ms_excluding_first_20_windows": 30.042,
+      "throughput_windows_per_s": 9.760839454303392,
+      "window_duration_ms": 80.0,
+      "share_of_windows_slower_than_one_window_duration": 0.0,
+      "mean_latency_as_fraction_of_window_duration": 0.2706804852020489,
+      "realtime_note": "Descriptive only. No arrival schedule, deadline queue or concurrent load was tested.",
+      "cpu": {
+        "process_cpu_pct": {
+          "first": 100.9502796912598,
+          "last": 101.11203892640329,
+          "min": 100.76566424559385,
+          "max": 101.21961956750928,
+          "mean": 100.99627885586355
+        },
+        "system_cpu_busy_pct": {
+          "first": 25.25,
+          "last": 25.4,
+          "min": 24.968632371392722,
+          "max": 39.34426229508197,
+          "mean": 27.508473591128414
+        },
+        "cpu_count": 4,
+        "note": "process_cpu_pct can exceed 100 (multi-threaded: 100 = one core)."
+      },
+      "memory": {
+        "peak_rss_mb": 622.921875,
+        "rss_mb": {
+          "first": 615.640625,
+          "last": 621.34375,
+          "min": 615.640625,
+          "max": 624.375,
+          "mean": 619.1135763888889
+        },
+        "rss_growth_mb_per_min_after_120s": 0.40041094054939397,
+        "rss_growth_mb_per_min_after_pending_cap_reached": "unavailable"
+      },
+      "pending_messages": {
+        "max_pending": 10000,
+        "messages_kept": 2597,
+        "pending_at_end": 2597,
+        "evicted_at_capacity": 0,
+        "overflow_occurred": false,
+        "first_overflow_at_processed_window": null,
+        "kept_equals_pending_plus_evicted": true,
+        "note": "Evicted messages are counted, never silent. No retry was attempted during the benchmark."
+      },
+      "exceptions": {
+        "count": 0,
+        "first": null
+      },
+      "determinism": {
+        "repeat_windows_compared": 8605,
+        "repeat_windows_differing_from_first_pass": 0,
+        "status": "passed",
+        "passed": true,
+        "fields": "observation_id, predicted_class, decision, novelty, uncertainty, temporal_importance, voi_score"
+      },
+      "parity_vs_offline": {
+        "passed": true,
+        "score_tolerance": 1e-05,
+        "n_compared": 8785,
+        "n_id_not_in_reference": 0,
+        "n_class_mismatch": 0,
+        "n_decision_mismatch": 0,
+        "n_score_outside_tolerance": 0,
+        "max_abs_diff": {
+          "novelty": 5.99761658115483e-08,
+          "uncertainty": 1.309317055952575e-10,
+          "temporal_importance": 3.8890245532274825e-07,
+          "voi_score": 7.61812953276042e-08
+        }
+      },
+      "thermal": {
+        "temperature_c": {
+          "initial": 60.05,
+          "maximum": 69.95,
+          "final": 68.85,
+          "mean": 67.4811111111111,
+          "trend_c_per_min": 0.24996086272770465,
+          "n_samples": 450
+        }
+      },
+      "throttling": {
+        "status": "measured",
+        "throttled_raw_first": "0x0",
+        "throttled_raw_last": "0x0",
+        "any_throttle_flag_active_at_a_sample": false,
+        "n_samples_with_active_flag": 0,
+        "flags_first": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "flags_last": {
+          "now": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          },
+          "since_boot": {
+            "under_voltage": false,
+            "arm_freq_capped": false,
+            "throttled": false,
+            "soft_temp_limit": false
+          }
+        },
+        "new_since_boot_flags_during_run": false,
+        "min_cpu_freq_mhz": 2400.0,
+        "note": "Active flags are sampled every 5 s, so a shorter event could be missed. 'since_boot' flags are cumulative since power-on: if one was already set at the start it cannot be attributed to this run. min_cpu_freq_mhz covers idle samples too: the 'ondemand' governor lowers the clock when idle, so a value below the maximum is not by itself throttling; compare the under-load frequency per configuration."
+      },
+      "cpu_freq_mhz": {
+        "first": 2400.0,
+        "last": 2400.0,
+        "min": 2400.0,
+        "max": 2400.0,
+        "mean": 2400.0
+      },
+      "fan_state": "unavailable",
+      "latency_vs_temperature": {
+        "status": "measured",
+        "spearman_rho": -0.018980180998904143,
+        "spearman_p": 0.07525816391442496,
+        "coolest_quartile": {
+          "temp_max_c": 67.160427933125,
+          "n": 2197,
+          "mean_ms": 21.670562130177515,
+          "median_ms": 21.62,
+          "p95_ms": 22.0772,
+          "p99_ms": 22.37744,
+          "max_ms": 45.579,
+          "min_ms": 21.213,
+          "std_ms": 0.5808999275993655
+        },
+        "hottest_quartile": {
+          "temp_min_c": 68.3,
+          "n": 2666,
+          "mean_ms": 21.666828582145538,
+          "median_ms": 21.606,
+          "p95_ms": 22.12175,
+          "p99_ms": 22.5151,
+          "max_ms": 30.042,
+          "min_ms": 21.241,
+          "std_ms": 0.36844723786457906
+        },
+        "first_5_min_mean_ms": 21.669522556390977,
+        "last_5_min_mean_ms": 21.667321611471493
+      },
+      "per_minute": [
+        {
+          "minute": 0,
+          "n_windows": 584,
+          "mean_latency_ms": 21.752640410958907,
+          "p95_latency_ms": 22.16055,
+          "mean_temp_c": 63.141379310344824,
+          "max_temp_c": 65.0,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 1,
+          "n_windows": 585,
+          "mean_latency_ms": 21.656536752136752,
+          "p95_latency_ms": 22.0842,
+          "mean_temp_c": 65.49499999999999,
+          "max_temp_c": 66.65,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 2,
+          "n_windows": 586,
+          "mean_latency_ms": 21.655774744027305,
+          "p95_latency_ms": 22.005499999999998,
+          "mean_temp_c": 67.01666666666668,
+          "max_temp_c": 67.75,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 3,
+          "n_windows": 586,
+          "mean_latency_ms": 21.615631399317408,
+          "p95_latency_ms": 21.99575,
+          "mean_temp_c": 67.585,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 4,
+          "n_windows": 585,
+          "mean_latency_ms": 21.66728717948718,
+          "p95_latency_ms": 22.0486,
+          "mean_temp_c": 67.43833333333333,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 5,
+          "n_windows": 585,
+          "mean_latency_ms": 21.668926495726495,
+          "p95_latency_ms": 22.075400000000002,
+          "mean_temp_c": 67.67666666666666,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 6,
+          "n_windows": 585,
+          "mean_latency_ms": 21.668642735042734,
+          "p95_latency_ms": 22.0018,
+          "mean_temp_c": 68.09833333333333,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 7,
+          "n_windows": 587,
+          "mean_latency_ms": 21.57760136286201,
+          "p95_latency_ms": 21.9578,
+          "mean_temp_c": 67.915,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 8,
+          "n_windows": 586,
+          "mean_latency_ms": 21.58698293515358,
+          "p95_latency_ms": 21.943,
+          "mean_temp_c": 67.58500000000001,
+          "max_temp_c": 68.3,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 9,
+          "n_windows": 587,
+          "mean_latency_ms": 21.630553662691653,
+          "p95_latency_ms": 21.9971,
+          "mean_temp_c": 67.76833333333333,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 10,
+          "n_windows": 585,
+          "mean_latency_ms": 21.67046324786325,
+          "p95_latency_ms": 22.110799999999998,
+          "mean_temp_c": 68.15333333333334,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 11,
+          "n_windows": 586,
+          "mean_latency_ms": 21.68315529010239,
+          "p95_latency_ms": 22.135,
+          "mean_temp_c": 68.11666666666666,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 12,
+          "n_windows": 587,
+          "mean_latency_ms": 21.607419080068144,
+          "p95_latency_ms": 21.946099999999998,
+          "mean_temp_c": 68.35499999999999,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 13,
+          "n_windows": 586,
+          "mean_latency_ms": 21.62618771331058,
+          "p95_latency_ms": 22.059,
+          "mean_temp_c": 69.01500000000001,
+          "max_temp_c": 69.95,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 14,
+          "n_windows": 584,
+          "mean_latency_ms": 21.74991095890411,
+          "p95_latency_ms": 22.25655,
+          "mean_temp_c": 68.66666666666669,
+          "max_temp_c": 69.4,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        },
+        {
+          "minute": 15,
+          "n_windows": 1,
+          "mean_latency_ms": 21.586,
+          "p95_latency_ms": 21.586,
+          "mean_temp_c": 68.85,
+          "max_temp_c": 68.85,
+          "mean_freq_mhz": 2400.0,
+          "max_freq_mhz": 2400.0
+        }
+      ]
+    }
+  },
+  "worker_errors": {},
+  "overall_thermal": {
+    "temperature_c": {
+      "initial": 59.5,
+      "maximum": 70.5,
+      "final": 57.3,
+      "mean": 66.14583333333333,
+      "trend_c_per_min": 0.03494315786992096,
+      "n_samples": 2100
+    },
+    "throttling": {
+      "status": "measured",
+      "throttled_raw_first": "0x0",
+      "throttled_raw_last": "0x0",
+      "any_throttle_flag_active_at_a_sample": false,
+      "n_samples_with_active_flag": 0,
+      "flags_first": {
+        "now": {
+          "under_voltage": false,
+          "arm_freq_capped": false,
+          "throttled": false,
+          "soft_temp_limit": false
+        },
+        "since_boot": {
+          "under_voltage": false,
+          "arm_freq_capped": false,
+          "throttled": false,
+          "soft_temp_limit": false
+        }
+      },
+      "flags_last": {
+        "now": {
+          "under_voltage": false,
+          "arm_freq_capped": false,
+          "throttled": false,
+          "soft_temp_limit": false
+        },
+        "since_boot": {
+          "under_voltage": false,
+          "arm_freq_capped": false,
+          "throttled": false,
+          "soft_temp_limit": false
+        }
+      },
+      "new_since_boot_flags_during_run": false,
+      "min_cpu_freq_mhz": 1500.0,
+      "note": "Active flags are sampled every 5 s, so a shorter event could be missed. 'since_boot' flags are cumulative since power-on: if one was already set at the start it cannot be attributed to this run. min_cpu_freq_mhz covers idle samples too: the 'ondemand' governor lowers the clock when idle, so a value below the maximum is not by itself throttling; compare the under-load frequency per configuration."
+    }
+  },
+  "limitations": [
+    "Sustained maximum-rate replay of saved windows, not live acquisition: no sensor I/O, no arrival schedule, no concurrent workload.",
+    "No real-time or deadline guarantee is made or tested. The share of windows slower than one window's duration is descriptive only.",
+    "Ambient temperature was not measured and the cooling hardware is not known; a fan is reported only if the OS exposes one.",
+    "Configurations ran back to back with short idle gaps, so heat from one run carries into the next; temperature and run order are confounded.",
+    "Latency vs temperature is descriptive: elapsed time and temperature rise together, so a thermal effect cannot be separated from other drift.",
+    "Throttle flags are sampled every 5 s; 'since boot' flags are cumulative and cannot be attributed to this run if already set at the start.",
+    "Default OS background services were running on the device; their load is not controlled.",
+    "Duration is one session of the length recorded in the workload block; it says nothing about hours-to-days stability.",
+    "The pending-message cap (10,000) is the deployed default. Overflow evicts the oldest message and is counted.",
+    "Energy and power were not measured; the FSO link is still a simulation."
+  ]
+}
