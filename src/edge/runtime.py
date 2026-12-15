@@ -13,7 +13,9 @@ single-window glue and the state that has to persist between windows:
   * the previous fused representation (temporal importance compares each
     window with the one before it; the first window scores 0.0, as in batch)
   * the pending list: messages that were BUFFERed, or DEFERRED because the
-    simulated link was down. They are kept, never dropped, and can be retried.
+    simulated link was down. They are kept and can be retried. By default this
+    list is in memory and lost with the process; pass a MessageQueue (Task 52)
+    to keep it on disk, with acknowledgement tracking and automatic retries.
 
 Differences from the offline batch path, all disclosed:
   * Novelty reference comes from the persisted per-config centroid and
@@ -39,8 +41,9 @@ import numpy as np
 
 from src.cnn.model import EMBEDDING_LAYER_NAME
 from src.communication.channel_aware import CommunicationAction, attempt_buffered, evaluate_communication_action
-from src.communication.fso_channel import PRESETS, ChannelCondition, ChannelParameters
-from src.communication.message import CommunicationMessage, build_message
+from src.communication.fso_channel import PRESETS, ChannelCondition, ChannelParameters, DeliveryOutcome
+from src.communication.message import CommunicationMessage, MessageType, build_message
+from src.communication.message_queue import EnqueueStatus, MessageQueue, QueuedMessage, message_id
 from src.ims_pipeline.preprocessing import apply_normalization
 from src.multimodal_pipeline import fusion as fu
 from src.multimodal_pipeline import preprocessing as pp
@@ -74,6 +77,7 @@ class EdgeRuntime:
         channel: ChannelParameters = PRESETS[ChannelCondition.CLEAR],
         base_seed: int = 42,
         max_pending: int = 10_000,
+        queue: Optional[MessageQueue] = None,
     ) -> None:
         if fusion_config not in fu.FUSION_CONFIGS:
             raise ValueError(f"Unknown fusion config '{fusion_config}'. Expected one of {tuple(fu.FUSION_CONFIGS)}")
@@ -82,6 +86,8 @@ class EdgeRuntime:
         self.channel = channel
         self.base_seed = base_seed
         self.max_pending = max_pending
+        # With a queue, self.pending only holds messages the disk refused; they move to the queue later.
+        self.queue = queue
 
         self.normalization = pp.load_normalization_params()
         self.encoders: Dict[str, keras.Model] = {}
@@ -176,7 +182,10 @@ class EdgeRuntime:
         """
         t0 = time.perf_counter()
         index = self.n_processed
-        observation_id = observation_id or f"{self.fusion_config}_live_{index:08d}"
+        if not observation_id:
+            # The index restarts at 0 with the process; with a durable queue the id must not repeat.
+            run = f"r{self.queue.run_id}_" if self.queue is not None else ""
+            observation_id = f"{self.fusion_config}_live_{run}{index:08d}"
 
         concat = self._modality_representations(vibration, current, temperature_mean)
         fused, probabilities = self.head(concat, training=False)
@@ -225,15 +234,18 @@ class EdgeRuntime:
                 predicted_condition=EXPECTED_FAULT_TYPE_LABELS[predicted],
                 sequence_index=sequence_index,
             )
-            outcome = evaluate_communication_action(message, self.channel, seed=self.base_seed + index)
-            if outcome.action in (CommunicationAction.BUFFERED.value, CommunicationAction.DEFERRED.value):
-                self._keep_pending(message)
+            if self.queue is None:
+                outcome = evaluate_communication_action(message, self.channel, seed=self.base_seed + index)
+                if outcome.action in (CommunicationAction.BUFFERED.value, CommunicationAction.DEFERRED.value):
+                    self._keep_pending(message)
+                communication = {"action": outcome.action, "channel_outcome": outcome.channel_outcome}
+            else:
+                communication = self._communicate_durably(message, seed=self.base_seed + index)
             record.update(
                 voi_score=result.voi_score,
                 decision=result.decision.value,
                 message_type=message.message_type,
-                action=outcome.action,
-                channel_outcome=outcome.channel_outcome,
+                **communication,
                 payload_size_bytes=message.payload_size_bytes,
             )
 
@@ -249,10 +261,66 @@ class EdgeRuntime:
             self.pending_dropped_for_capacity += 1
         self.pending.append(message)
 
+    def _communicate_durably(self, message: CommunicationMessage, seed: int) -> Dict[str, object]:
+        """Store first, then send, so a crash at any point leaves the message on disk."""
+        if message.message_type == MessageType.NONE.value:
+            return {"action": CommunicationAction.NOT_SENT.value, "channel_outcome": None, "queue_status": None}
+        status = self.queue.enqueue(message)
+        if status is EnqueueStatus.STORAGE_ERROR:
+            # Keep working without the disk: send now, and hold in memory whatever is not acknowledged.
+            outcome = evaluate_communication_action(message, self.channel, seed=seed)
+            if (outcome.channel_outcome or {}).get("outcome") != DeliveryOutcome.DELIVERED.value:
+                self._keep_pending(message)
+            action, channel_outcome = outcome.action, outcome.channel_outcome
+        elif status in (EnqueueStatus.DUPLICATE, EnqueueStatus.REJECTED_FULL):
+            action, channel_outcome = CommunicationAction.NOT_SENT.value, None
+        elif message.message_type == MessageType.BUFFERED.value:
+            action, channel_outcome = CommunicationAction.BUFFERED.value, None
+        else:
+            sent: List = []
+
+            def send(item: QueuedMessage) -> str:
+                sent.append(evaluate_communication_action(item.message, self.channel, seed=seed))
+                return sent[-1].channel_outcome["outcome"]
+
+            self.queue.deliver(send, only=message_id(message))
+            # Nothing sent: the disk failed right after storing. The message is safe and is sent later.
+            action = sent[0].action if sent else CommunicationAction.DEFERRED.value
+            channel_outcome = sent[0].channel_outcome if sent else None
+        return {"action": action, "channel_outcome": channel_outcome, "queue_status": status.value}
+
+    def service_queue(self, channel: Optional[ChannelParameters] = None, limit: Optional[int] = 20) -> List[Dict[str, object]]:
+        """Automatic retries: send unacknowledged SUMMARY/TRANSMIT messages whose backoff has passed.
+        Call it regularly. BUFFER messages stay held until `retry_pending` releases them."""
+        return self._send_queued(channel or self.channel, self.base_seed, limit=limit)
+
+    def _send_queued(self, channel: ChannelParameters, seed: int, **options) -> List[Dict[str, object]]:
+        if self.queue is None:
+            raise RuntimeError("this runtime has no durable queue")
+        while self.pending and self.queue.enqueue(self.pending[0]) is not EnqueueStatus.STORAGE_ERROR:
+            self.pending.pop(0)  # the disk works again
+        results: List[Dict[str, object]] = []
+
+        def send(item: QueuedMessage) -> str:
+            held = item.message.message_type == MessageType.BUFFERED.value
+            attempt = attempt_buffered if held else evaluate_communication_action
+            # A new seed for every try: with a fixed one the simulated channel would repeat the same loss forever.
+            outcome = attempt(item.message, channel, seed=seed + 7919 * item.seq + item.attempts + item.deferrals)
+            results.append(outcome.to_dict())
+            return outcome.channel_outcome["outcome"]
+
+        self.queue.deliver(send, **options)
+        return results
+
     def retry_pending(self, channel: Optional[ChannelParameters] = None, seed: Optional[int] = None) -> List[Dict[str, object]]:
         """Re-attempt every kept message (BUFFERED or DEFERRED) once. Messages
-        that reach the channel leave the list; the rest stay."""
+        that reach the channel leave the list; the rest stay. With a durable
+        queue this also releases BUFFER messages and ignores the backoff, and a
+        message leaves only when acknowledged or out of attempts."""
         channel = channel or self.channel
+        if self.queue is not None:
+            seed = seed if seed is not None else self.base_seed
+            return self._send_queued(channel, seed, release_held=True, ignore_backoff=True)
         results, still_pending = [], []
         for i, message in enumerate(self.pending):
             seed_i = (seed if seed is not None else self.base_seed) + i
@@ -267,12 +335,15 @@ class EdgeRuntime:
         return results
 
     def summary(self) -> Dict[str, object]:
-        return {
+        summary: Dict[str, object] = {
             "fusion_config": self.fusion_config,
             "windows_processed": self.n_processed,
             "pending_messages": len(self.pending),
             "pending_dropped_for_capacity": self.pending_dropped_for_capacity,
         }
+        if self.queue is not None:
+            summary["queue"] = self.queue.stats()
+        return summary
 
 
 # ----------------------------------------------------------------------
@@ -280,9 +351,16 @@ class EdgeRuntime:
 # ----------------------------------------------------------------------
 
 
-def replay(npz_path: str, fusion_config: str, channel_name: str, out_path: Optional[str], limit: Optional[int]) -> Dict[str, object]:
+def replay(
+    npz_path: str,
+    fusion_config: str,
+    channel_name: str,
+    out_path: Optional[str],
+    limit: Optional[int],
+    queue: Optional[MessageQueue] = None,
+) -> Dict[str, object]:
     data = np.load(npz_path, allow_pickle=False)
-    runtime = EdgeRuntime(fusion_config, channel=PRESETS[ChannelCondition(channel_name)])
+    runtime = EdgeRuntime(fusion_config, channel=PRESETS[ChannelCondition(channel_name)], queue=queue)
     n = len(data["observation_id"]) if limit is None else min(limit, len(data["observation_id"]))
     needs_current = "motor_current" in runtime.modalities
     needs_temp = "temperature" in runtime.modalities
@@ -306,6 +384,8 @@ def replay(npz_path: str, fusion_config: str, channel_name: str, out_path: Optio
                 sequence_index=int(data["window_index"][i]),
             )
         )
+        if queue is not None:
+            runtime.service_queue()
 
     if out_path:
         with open(out_path, "w", encoding="utf-8") as handle:
@@ -337,6 +417,10 @@ if __name__ == "__main__":
     parser.add_argument("--channel", default="CLEAR", choices=[c.value for c in ChannelCondition])
     parser.add_argument("--out", default=None, help="write one JSON line per window here")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--queue-db", default=None, help="keep undelivered messages in this SQLite file across restarts")
     args = parser.parse_args()
-    result = replay(args.windows, args.config, args.channel, args.out, args.limit)
+    message_queue = MessageQueue(args.queue_db) if args.queue_db else None
+    result = replay(args.windows, args.config, args.channel, args.out, args.limit, message_queue)
+    if message_queue is not None:
+        message_queue.close()
     print(json.dumps(result["summary"], indent=2))

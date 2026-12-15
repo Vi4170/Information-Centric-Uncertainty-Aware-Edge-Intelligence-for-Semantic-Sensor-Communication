@@ -25,6 +25,15 @@ from src.communication.channel_aware import (
     attempt_buffered,
     evaluate_communication_action,
 )
+from src.communication.message_queue import (
+    EnqueueStatus,
+    MessageQueue,
+    MessageState,
+    OverflowPolicy,
+    QueuedMessage,
+    RetryPolicy,
+    message_id,
+)
 
 __all__ = [
     "compute_communication_cost",
@@ -46,4 +55,11 @@ __all__ = [
     "CommunicationOutcome",
     "attempt_buffered",
     "evaluate_communication_action",
+    "EnqueueStatus",
+    "MessageQueue",
+    "MessageState",
+    "OverflowPolicy",
+    "QueuedMessage",
+    "RetryPolicy",
+    "message_id",
 ]

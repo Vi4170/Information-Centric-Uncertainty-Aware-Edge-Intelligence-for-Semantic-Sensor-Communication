@@ -7,7 +7,29 @@ Task 44 **simulation**. No real sensor or laser hardware is connected.
 `src/edge/runtime.py` scores one raw window at a time with the same modules the offline experiments use
 (encoders, fusion head, novelty, uncertainty, relevance, temporal importance, canonical VoI engine,
 message layer, simulated channel). It keeps two pieces of state between windows: the previous fused
-representation (for temporal importance) and a pending list of BUFFERed or DEFERRED messages.
+representation (for temporal importance) and a pending list of BUFFERed or DEFERRED messages. The list
+is in memory unless a durable queue is attached (next section).
+
+## Durable message queue (Task 52)
+`src/communication/message_queue.py` keeps undelivered messages in one SQLite file. Turn it on with
+`--queue-db data/edge_queue/messages.sqlite3`, or `EdgeRuntime(..., queue=MessageQueue(path))`. Without it
+the runtime behaves as before: messages are lost with the process.
+- A message is on disk before it is sent. It leaves the queue when the channel reports DELIVERED,
+  or becomes FAILED after 8 unacknowledged sends (backoff 1 s, 2 s, 4 s ... up to 300 s). DELAYED is
+  not a confirmation, so the message is sent again.
+  A link that is down does not use up attempts.
+- Delivery is **at least once**: a crash while sending can send a message twice. A receiver must ignore
+  ids it already has (`message_id()`).
+- `service_queue()` retries SUMMARY/TRANSMIT messages and must be called regularly (the replay does).
+  BUFFER messages stay held until `retry_pending()` releases them.
+- At most 10,000 undelivered messages and a 64 MB file. When full, the lowest-VoI message is dropped
+  (or, with `OverflowPolicy.REJECT_NEW`, the new one). Each drop is counted in `stats()`; the last 1,000
+  are listed by `drops()`.
+- One process per queue (`*.lock`). Damaged files are first copied unchanged to `*.corrupt-N`; then every
+  message that passes its checksum is restored before the queue opens. `stats()["recoveries"]` reports
+  recovered, skipped and unrecoverable counts. `unrecoverable` is null when it cannot be known, and
+  `unrecoverable_is_estimate` is true when the counters were affected too. The copies are never deleted
+  automatically. Damage to only the very last write looks like a normal power cut: it is logged, not recovered.
 
 ## Verified on the Pi (Raspberry Pi 5 Model B, 8 GB, Debian aarch64, Python 3.11.2)
 - 240 real windows replayed per sensor combination; decisions and predicted classes match the
@@ -39,6 +61,6 @@ python -m src.edge.runtime --windows data/edge_demo/windows.npz --config vibrati
   housing thermocouples. Sampling rates and units must match the KAIST rig, or the normalisation and the
   models do not apply.
 - A real transmitter replacing the simulated `transmit` step, and a policy for how long BUFFERed /
-  DEFERRED messages may wait (the pending list is capped and counts any overflow).
+  DEFERRED messages may wait, and when held BUFFER messages are released.
 - Calibration: models, relevance values and VoI weights come from lab data. New hardware needs its own
   check before any claim.

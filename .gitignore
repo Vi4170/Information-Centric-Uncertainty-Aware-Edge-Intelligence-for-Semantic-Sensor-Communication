@@ -53,3 +53,6 @@ scratch/
 
 # Edge replay windows (10 MB, regenerate with src.edge.make_demo_windows)
 data/edge_demo/
+
+# Durable message queue of a running device
+data/edge_queue/
