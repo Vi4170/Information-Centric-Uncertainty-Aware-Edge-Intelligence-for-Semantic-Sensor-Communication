@@ -1,0 +1,39 @@
+# SemantiSense edge service. The part after @ is the account that owns ~/semantisense.
+# Not enabled at boot by default. See docs/raspberry_pi_deployment.md.
+[Unit]
+Description=SemantiSense edge runtime (SIMULATED INPUT, replays saved windows)
+# Never give up on an unattended device; RestartSteps below slows the retries down.
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=%i
+WorkingDirectory=/home/%i/semantisense
+ExecStart=/home/%i/semantisense/.venv/bin/python -m src.edge.service --windows data/edge_demo/windows.npz --queue-db data/edge_queue/messages.sqlite3 --config vibration_only --channel CLEAR
+Environment=PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg TF_CPP_MIN_LOG_LEVEL=2
+
+# READY is sent after the models are loaded and the queue is recovered; WATCHDOG after every window.
+TimeoutStartSec=180
+WatchdogSec=60
+TimeoutStopSec=30
+
+Restart=on-failure
+RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=300
+# 2: wrong command line, 78: wrong configuration or newer queue format
+RestartPreventExitStatus=2 78
+
+# Other services go first. There is no MemoryMax: this Pi boots with cgroup_disable=memory.
+Nice=5
+CPUWeight=50
+OOMScoreAdjust=500
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/%i/semantisense/data/edge_queue
+
+[Install]
+WantedBy=multi-user.target

@@ -55,6 +55,31 @@ python -m src.edge.make_demo_windows          # laptop only: needs the raw KAIST
 python -m src.edge.runtime --windows data/edge_demo/windows.npz --config vibration_only --channel CLEAR
 ```
 
+## Continuous service (Task 53)
+`src/edge/service.py` runs the same runtime without end under systemd. **Its input is simulated**: it
+replays the saved demo windows in a loop, one per 80 ms. Message ids contain `simulated`.
+- Start: the queue is opened and recovered first, then the models are loaded, then systemd is told READY.
+- `systemctl stop` (SIGTERM) or Ctrl+C: the current window is finished, every message is on disk, the
+  queue is closed. Held BUFFER messages stay held across restarts and are never released. Only a full
+  queue (10,000 messages) removes them: the lowest VoI goes first, and every drop is counted.
+- systemd restarts it after a crash or when no window is finished for 60 s, waiting 5 s up to 5 min. It does
+  not restart after a wrong configuration (exit 78).
+- A second instance on the same queue is refused. One that uses another queue file is not.
+- Do not leave it running for long with the demo input: at this rate the queue is full after roughly
+  half an hour, and the SD card is written all the time.
+
+Install (not enabled at boot unless you run the `enable` line):
+```bash
+mkdir -p ~/semantisense/data/edge_queue
+sudo cp ~/semantisense/deploy/semantisense@.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start semantisense@$USER
+systemctl status semantisense@$USER          # logs: journalctl -u semantisense@$USER
+sudo systemctl stop semantisense@$USER
+sudo systemctl enable semantisense@$USER     # optional: start at every boot; undo with disable
+```
+Remove: `sudo systemctl disable --now semantisense@$USER`, delete the file, `sudo systemctl daemon-reload`.
+
 ## Needed before real sensors
 - Acquisition code that delivers windows in the layout the runtime expects: vibration (2048, 4) in the
   Task 32 channel order, motor current (about 2049, 3), temperature as the per-window mean of the two
