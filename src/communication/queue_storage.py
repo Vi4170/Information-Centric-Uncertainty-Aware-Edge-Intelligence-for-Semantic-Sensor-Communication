@@ -32,7 +32,7 @@ from src.communication.message import CommunicationMessage, MessageType
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 COUNTERS = (
     "accepted",
     "duplicates",
@@ -46,13 +46,20 @@ COUNTERS = (
     "interrupted",
     "lost_to_damage",
     "opens",
+    # since schema 2 (Task 54)
+    "released",  # BUFFER messages sent at least once, or interrupted while being sent
+    "expired",
+    "important_dropped",  # SUMMARY/TRANSMIT among the evicted and rejected ones
+    "service_ms",  # not a count: total time the queue has been open, the clock for message ages
 )
-FINISHED = ("delivered", "failed", "evicted_for_capacity", "lost_to_damage")  # accepted = undelivered + these
+_ADDED_IN_2 = COUNTERS[-4:]
+FINISHED = ("delivered", "failed", "evicted_for_capacity", "lost_to_damage", "expired")  # accepted = undelivered + these
 _SCHEMA = (
     # seq: arrival order, never reused. held: 1 = BUFFER decision, sent only when released explicitly.
     # attempts: sends with or without an acknowledgement. deferrals: link down, nothing was sent.
     # due: monotonic clock of the current process, reset on open. created_unix: information only,
     # because the Pi's clock can be wrong after boot. crc: covers message_id and body.
+    # born: service_ms when stored. It is last, so that rows of schema 1 read as 0 under this schema too.
     """CREATE TABLE messages (
         seq INTEGER PRIMARY KEY AUTOINCREMENT,
         message_id TEXT NOT NULL UNIQUE,
@@ -65,7 +72,8 @@ _SCHEMA = (
         last_outcome TEXT,
         created_unix REAL NOT NULL,
         body TEXT,
-        crc INTEGER NOT NULL
+        crc INTEGER NOT NULL,
+        born INTEGER NOT NULL DEFAULT 0
     )""",
     "CREATE INDEX messages_by_due ON messages (state, held, due)",
     "CREATE INDEX messages_by_voi ON messages (state, voi)",
@@ -73,7 +81,7 @@ _SCHEMA = (
     "CREATE TABLE drop_log (n INTEGER PRIMARY KEY AUTOINCREMENT, message_id TEXT, voi REAL, reason TEXT, unix REAL)",
     "CREATE TABLE recoveries (n INTEGER PRIMARY KEY, report TEXT NOT NULL)",
 )
-_ROW = "seq, message_id, voi, held, state, attempts, deferrals, last_outcome, created_unix, body, crc"
+_ROW = "seq, message_id, voi, held, state, attempts, deferrals, last_outcome, created_unix, body, crc, born"
 _SUFFIXES = ("", "-wal", "-shm")
 _MAX_PROBES = 200_000
 
@@ -84,6 +92,7 @@ class MessageState(str, Enum):
     RETRYING = "RETRYING"
     DELIVERED = "DELIVERED"
     FAILED = "FAILED"
+    EXPIRED = "EXPIRED"
 
 
 class RecoveryError(sqlite3.DatabaseError):
@@ -120,6 +129,21 @@ def create_schema(db: sqlite3.Connection) -> None:
         db.execute(statement)
     db.executemany("INSERT INTO counters VALUES (?, 0)", [(name,) for name in COUNTERS])
     db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+
+def migrate(db: sqlite3.Connection) -> None:
+    """Schema 1 to 2, inside the caller's transaction: all of it or nothing.
+
+    The age of the stored messages was never recorded, so their lifetime starts now.
+    """
+    db.execute("ALTER TABLE messages ADD COLUMN born INTEGER NOT NULL DEFAULT 0")
+    db.executemany("INSERT INTO counters VALUES (?, 0)", [(name,) for name in _ADDED_IN_2])
+    db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+
+def _columns(db: sqlite3.Connection) -> str:
+    names = [r[1] for r in _rows_or_nothing(db, "PRAGMA table_info(messages)")]
+    return _ROW.replace("born", "0") if names and "born" not in names else _ROW
 
 
 # ---------------------------------------------------------------------- files
@@ -337,10 +361,11 @@ def _scan_messages(db: sqlite3.Connection, gaps: List[int]) -> Iterator[tuple]:
     known = [r[0] for sql in ("SELECT MAX(seq) FROM messages NOT INDEXED", "SELECT seq FROM sqlite_sequence WHERE name = 'messages'")
              for r in _rows_or_nothing(db, sql) if isinstance(r[0], int)]
     last, probes = max(known, default=10_000), 0
+    columns = _columns(db)
     after = 0
     while after <= last and probes < _MAX_PROBES:
         try:
-            for row in db.execute(f"SELECT {_ROW} FROM messages NOT INDEXED WHERE seq > ? ORDER BY seq", (after,)):
+            for row in db.execute(f"SELECT {columns} FROM messages NOT INDEXED WHERE seq > ? ORDER BY seq", (after,)):
                 if row[0] <= after:
                     raise sqlite3.DatabaseError("rows out of order")
                 after = row[0]
@@ -354,18 +379,19 @@ def _scan_messages(db: sqlite3.Connection, gaps: List[int]) -> Iterator[tuple]:
 
 def _validated(row: Sequence) -> Optional[Tuple[tuple, bool]]:
     """(clean row, whether delivery metadata had to be reset), or None if the message cannot be trusted."""
-    seq, mid, voi, held, state, attempts, deferrals, last_outcome, created, body, crc = row
-    if body is None:  # what is left of a delivered message: its id, so that it is not sent again
+    seq, mid, voi, held, state, attempts, deferrals, last_outcome, created, body, crc, born = row
+    finished = (MessageState.DELIVERED.value, MessageState.EXPIRED.value)
+    if body is None:  # what is left of a delivered or expired message: its id, so that it is not sent again
         if not isinstance(mid, str) or record_crc(mid, None) != crc:
             return None
-        good_state = MessageState.DELIVERED.value
+        good_state = state if state in finished else MessageState.DELIVERED.value
         good_voi = voi if isinstance(voi, float) else None
         good_held = held if held in (0, 1) else 0
     else:
         message = load_message(mid, body, crc)
         if message is None or message.message_type == MessageType.NONE.value:
             return None
-        waiting = {s.value for s in MessageState} - {MessageState.DELIVERED.value}
+        waiting = {s.value for s in MessageState} - set(finished)
         good_state = state if state in waiting else MessageState.RETRYING.value  # it may have been sent
         number = isinstance(message.voi_score, (int, float)) and not math.isnan(message.voi_score)
         good_voi = float(message.voi_score) if number else None
@@ -379,6 +405,7 @@ def _validated(row: Sequence) -> Optional[Tuple[tuple, bool]]:
         last_outcome if isinstance(last_outcome, str) else None,
         created if isinstance(created, float) and 0 <= created < 1e11 else 0.0,
         body, crc,
+        born if isinstance(born, int) and 0 <= born < 10**12 else 0,
     )
     return clean, clean != tuple(row)
 
@@ -388,15 +415,21 @@ def find_damage(db: sqlite3.Connection) -> Optional[str]:
     problem = db.execute("PRAGMA integrity_check(1)").fetchone()[0]
     if problem != "ok":
         return problem
-    for row in db.execute(f"SELECT {_ROW} FROM messages"):
+    columns, newest = _columns(db), 0
+    for row in db.execute(f"SELECT {columns} FROM messages"):
         if _validated(row) != (row, False):
             return f"record {row[0]} is damaged"
+        newest = max(newest, row[-1])
     counters = dict(db.execute("SELECT name, value FROM counters"))
+    if columns != _ROW and not set(counters) & set(_ADDED_IN_2):
+        counters.update(dict.fromkeys(_ADDED_IN_2, 0))  # schema 1
     if set(counters) != set(COUNTERS) or not all(isinstance(v, int) and v >= 0 for v in counters.values()):
         return "counters are damaged"
     undelivered = db.execute("SELECT COUNT(*) FROM messages WHERE state IN ('PENDING', 'RETRYING', 'IN_FLIGHT')").fetchone()[0]
     if counters["accepted"] != undelivered + sum(counters[c] for c in FINISHED):
         return "counters do not match the messages"
+    if newest > counters["service_ms"]:
+        return "a message is newer than the queue's clock"
     return None
 
 
@@ -406,7 +439,7 @@ def _salvage(work: str, new: str, marker: Dict[str, object], log_incomplete: boo
     target = sqlite3.connect(new, isolation_level=None)
     digest, seen, gaps = hashlib.sha256(), set(), []
     by_state = {s.value: 0 for s in MessageState}
-    skipped, reset = [], 0
+    skipped, reset, newest = [], 0, 0
     try:
         version = source.execute("PRAGMA user_version").fetchone()[0]
         if version > SCHEMA_VERSION:
@@ -424,11 +457,14 @@ def _salvage(work: str, new: str, marker: Dict[str, object], log_incomplete: boo
             reset += was_reset
             by_state[clean[4]] += 1
             digest.update(repr(clean).encode())
-            target.execute(f"INSERT INTO messages ({_ROW}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", clean)
+            target.execute(f"INSERT INTO messages ({_ROW}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", clean)
+            newest = max(newest, clean[-1])
         undelivered = by_state["PENDING"] + by_state["RETRYING"] + by_state["IN_FLIGHT"]
 
         counters = {n: v for n, v in _rows_or_nothing(source, "SELECT name, value FROM counters NOT INDEXED")
                     if n in COUNTERS and isinstance(v, int) and v >= 0}
+        if set(counters) == set(COUNTERS) - set(_ADDED_IN_2):
+            counters.update(dict.fromkeys(_ADDED_IN_2, 0))  # schema 1
         counters_ok = len(counters) == len(COUNTERS)
         lost: Optional[int] = None  # unknown without the counters
         estimate = True
@@ -443,7 +479,9 @@ def _salvage(work: str, new: str, marker: Dict[str, object], log_incomplete: boo
                 counters["accepted"], lost = finished + undelivered, 0
             counters["lost_to_damage"] += lost
         else:
-            counters = {"accepted": sum(by_state.values()), "delivered": by_state["DELIVERED"], "failed": by_state["FAILED"]}
+            counters = {"accepted": sum(by_state.values()), "delivered": by_state["DELIVERED"],
+                        "failed": by_state["FAILED"], "expired": by_state["EXPIRED"]}
+        counters["service_ms"] = max(newest, counters.get("service_ms", 0))  # the clock never runs backwards
         target.executemany("UPDATE counters SET value = ? WHERE name = ?", [(v, n) for n, v in counters.items()])
 
         for n, mid, voi, reason, unix in _rows_or_nothing(source, "SELECT n, message_id, voi, reason, unix FROM drop_log ORDER BY n"):
@@ -456,7 +494,7 @@ def _salvage(work: str, new: str, marker: Dict[str, object], log_incomplete: boo
         earlier = [r for r in _rows_or_nothing(source, "SELECT n, report FROM recoveries ORDER BY n") if _is_json(r[1])]
         target.executemany("INSERT OR IGNORE INTO recoveries VALUES (?, ?)", earlier)
 
-        skipped_waiting = sum(row[4] != MessageState.DELIVERED.value for row in skipped)
+        skipped_waiting = sum(row[4] not in ("DELIVERED", "EXPIRED") for row in skipped)
         report = {
             "reason": marker["reason"],
             "unix": marker["unix"],

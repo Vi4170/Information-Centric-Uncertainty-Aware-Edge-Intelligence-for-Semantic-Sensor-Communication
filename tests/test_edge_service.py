@@ -110,11 +110,13 @@ def test_signal_finishes_the_current_window_and_closes_the_queue(env, number):
     assert stats["accounting_ok"] and stats["interrupted"] == 0 and stats["recoveries"] == []
 
 
-def test_held_messages_survive_restarts_and_are_never_released(env):
+def test_held_messages_survive_restarts_and_are_released_only_at_the_policy_rate(env, monkeypatch, caplog):
     run, db, _ = env
+    now = [0.0]
+    monkeypatch.setattr(service, "MessageQueue", lambda path, **options: MessageQueue(path, clock=lambda: now[0], **options))
     expected = []
     for opens in range(1, 4):
-        assert run(stop_in(7)) == service.EXIT_OK  # link CLEAR: anything released would be delivered
+        assert run(stop_in(7)) == service.EXIT_OK  # link CLEAR, but no second has passed
         runtime = NoModels.made[-1]
         expected += [i for n, i in enumerate(runtime.ids) if DECISIONS[n % 4] == "BUFFER"]
         with MessageQueue(db) as q:
@@ -124,6 +126,16 @@ def test_held_messages_survive_restarts_and_are_never_released(env):
             assert q.stats()["dropped_for_capacity"] == q.stats()["failed"] == 0
     ids = [i for r in NoModels.made for i in r.ids]
     assert len(set(ids)) == len(ids) == 24  # no id repeats after a restart
+
+    def script(i):
+        now[0] += 0.25  # 41 windows are 10.25 s
+        stop_in(40)(i)
+
+    with caplog.at_level(logging.INFO):
+        assert run(script) == service.EXIT_OK
+    with MessageQueue(db) as q:
+        assert 8 <= q.stats()["released"] <= 10 and q.stats()["accounting_ok"]
+        assert f"{q.stats()['released']} released, 0 expired; 0 important messages dropped" in caplog.text
 
 
 def test_simulated_input_is_named_as_such(env, caplog):

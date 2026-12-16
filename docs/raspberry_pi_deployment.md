@@ -21,10 +21,19 @@ the runtime behaves as before: messages are lost with the process.
 - Delivery is **at least once**: a crash while sending can send a message twice. A receiver must ignore
   ids it already has (`message_id()`).
 - `service_queue()` retries SUMMARY/TRANSMIT messages and must be called regularly (the replay does).
-  BUFFER messages stay held until `retry_pending()` releases them.
+  BUFFER messages stay held until `retry_pending()` releases them, or a `BufferPolicy` does (below).
 - At most 10,000 undelivered messages and a 64 MB file. When full, the lowest-VoI message is dropped
   (or, with `OverflowPolicy.REJECT_NEW`, the new one). Each drop is counted in `stats()`; the last 1,000
   are listed by `drops()`.
+- **Buffer management (Task 54)**, on in the continuous service, otherwise `MessageQueue(path, buffer=BufferPolicy())`:
+  - SUMMARY/TRANSMIT first, highest VoI first. After an outage they are retried at once, not after the backoff.
+  - BUFFER messages are sent only on a CLEAR link, when no SUMMARY/TRANSMIT message is ready: at most one per
+    second, highest VoI first, then oldest first. Missed seconds are not made up for.
+  - BUFFER messages expire after 15 minutes in the queue, SUMMARY/TRANSMIT never. Only time with the queue open
+    counts, also across restarts; the clock of the Pi is not used. An expired message is never sent.
+  - `stats()` counts `released`, `expired` and `important_dropped` (SUMMARY/TRANSMIT lost to a full queue, also
+    logged as an error). One per second and 15 minutes are engineering defaults from the demo run, not validated values.
+  - Files of the Task 52 format are upgraded when opened; older code then refuses them.
 - One process per queue (`*.lock`). Damaged files are first copied unchanged to `*.corrupt-N`; then every
   message that passes its checksum is restored before the queue opens. `stats()["recoveries"]` reports
   recovered, skipped and unrecoverable counts. `unrecoverable` is null when it cannot be known, and
@@ -60,13 +69,12 @@ python -m src.edge.runtime --windows data/edge_demo/windows.npz --config vibrati
 replays the saved demo windows in a loop, one per 80 ms. Message ids contain `simulated`.
 - Start: the queue is opened and recovered first, then the models are loaded, then systemd is told READY.
 - `systemctl stop` (SIGTERM) or Ctrl+C: the current window is finished, every message is on disk, the
-  queue is closed. Held BUFFER messages stay held across restarts and are never released. Only a full
-  queue (10,000 messages) removes them: the lowest VoI goes first, and every drop is counted.
+  queue is closed. BUFFER messages and their remaining lifetime survive restarts. They are sent or expire
+  as described under buffer management, and the totals are logged every minute.
 - systemd restarts it after a crash or when no window is finished for 60 s, waiting 5 s up to 5 min. It does
   not restart after a wrong configuration (exit 78).
 - A second instance on the same queue is refused. One that uses another queue file is not.
-- Do not leave it running for long with the demo input: at this rate the queue is full after roughly
-  half an hour, and the SD card is written all the time.
+- Do not leave it running for long with the demo input: the SD card is written all the time.
 
 Install (not enabled at boot unless you run the `enable` line):
 ```bash
@@ -85,7 +93,7 @@ Remove: `sudo systemctl disable --now semantisense@$USER`, delete the file, `sud
   Task 32 channel order, motor current (about 2049, 3), temperature as the per-window mean of the two
   housing thermocouples. Sampling rates and units must match the KAIST rig, or the normalisation and the
   models do not apply.
-- A real transmitter replacing the simulated `transmit` step, and a policy for how long BUFFERed /
-  DEFERRED messages may wait, and when held BUFFER messages are released.
+- A real transmitter replacing the simulated `transmit` step, which also reports whether the link is CLEAR,
+  and a release rate and lifetime for BUFFER messages chosen for that link.
 - Calibration: models, relevance values and VoI weights come from lab data. New hardware needs its own
   check before any claim.

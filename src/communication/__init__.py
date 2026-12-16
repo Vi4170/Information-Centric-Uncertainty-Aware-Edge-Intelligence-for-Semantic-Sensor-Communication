@@ -26,6 +26,7 @@ from src.communication.channel_aware import (
     evaluate_communication_action,
 )
 from src.communication.message_queue import (
+    BufferPolicy,
     EnqueueStatus,
     MessageQueue,
     MessageState,
@@ -55,6 +56,7 @@ __all__ = [
     "CommunicationOutcome",
     "attempt_buffered",
     "evaluate_communication_action",
+    "BufferPolicy",
     "EnqueueStatus",
     "MessageQueue",
     "MessageState",

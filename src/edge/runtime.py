@@ -71,6 +71,8 @@ def _feature_extractor(model: keras.Model, layer_name: str) -> keras.Model:
 class EdgeRuntime:
     """Loads everything once; `process_window` is then called per window."""
 
+    _last_condition: Optional[ChannelCondition] = None  # of the link, at the last service_queue() call
+
     def __init__(
         self,
         fusion_config: str = "vibration_only",
@@ -291,10 +293,21 @@ class EdgeRuntime:
 
     def service_queue(self, channel: Optional[ChannelParameters] = None, limit: Optional[int] = 20) -> List[Dict[str, object]]:
         """Automatic retries: send unacknowledged SUMMARY/TRANSMIT messages whose backoff has passed.
-        Call it regularly. BUFFER messages stay held until `retry_pending` releases them."""
-        return self._send_queued(channel or self.channel, self.base_seed, limit=limit)
+        Call it regularly. BUFFER messages stay held until `retry_pending` releases them, unless the queue
+        has a BufferPolicy: then the highest VoI goes first everywhere, BUFFER messages expire, and on a
+        CLEAR link they are sent one by one at the policy's rate. limit=0 sends nothing."""
+        channel = channel or self.channel
+        if self.queue is None or self.queue.buffer is None:
+            return self._send_queued(channel, self.base_seed, limit=limit)
+        previous, self._last_condition = self._last_condition, channel.condition
+        if previous not in (None, channel.condition) and channel.condition is not ChannelCondition.UNAVAILABLE:
+            self.queue.link_restored()
+        results = self._send_queued(channel, self.base_seed, limit=limit, by_voi=True)
+        if limit != 0:
+            results += self._send_queued(channel, self.base_seed, buffered=True)
+        return results
 
-    def _send_queued(self, channel: ChannelParameters, seed: int, **options) -> List[Dict[str, object]]:
+    def _send_queued(self, channel: ChannelParameters, seed: int, buffered: bool = False, **options) -> List[Dict[str, object]]:
         if self.queue is None:
             raise RuntimeError("this runtime has no durable queue")
         while self.pending and self.queue.enqueue(self.pending[0]) is not EnqueueStatus.STORAGE_ERROR:
@@ -309,7 +322,10 @@ class EdgeRuntime:
             results.append(outcome.to_dict())
             return outcome.channel_outcome["outcome"]
 
-        self.queue.deliver(send, **options)
+        if buffered:
+            self.queue.service_buffer(send if channel.condition is ChannelCondition.CLEAR else None)
+        else:
+            self.queue.deliver(send, **options)
         return results
 
     def retry_pending(self, channel: Optional[ChannelParameters] = None, seed: Optional[int] = None) -> List[Dict[str, object]]:

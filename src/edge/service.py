@@ -28,7 +28,7 @@ from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 import numpy as np
 
 from src.communication.fso_channel import PRESETS, ChannelCondition
-from src.communication.message_queue import MessageQueue
+from src.communication.message_queue import BufferPolicy, MessageQueue
 from src.edge.runtime import EdgeRuntime
 from src.multimodal_pipeline import fusion as fu
 
@@ -93,6 +93,8 @@ def _report(runtime: EdgeRuntime, counts: Dict[str, int]) -> None:
         f"{s['dropped_for_capacity']} dropped, {len(runtime.pending)} in memory only"
     )
     logger.info(text)
+    logger.info("buffer, since the queue was created: %d released, %d expired; %d important messages dropped",
+                s["released"], s["expired"], s["important_dropped"])
     notify(f"STATUS={text}")
 
 
@@ -147,7 +149,7 @@ def run(args: argparse.Namespace, stopping: List[str]) -> int:
     modalities = fu.FUSION_CONFIGS[args.config]
     windows = demo_windows(args.windows, modalities)
     # Before the models: a second instance fails here at once instead of loading 600 MB first.
-    with MessageQueue(os.path.realpath(args.queue_db)) as queue:
+    with MessageQueue(os.path.realpath(args.queue_db), buffer=BufferPolicy()) as queue:
         runtime = EdgeRuntime(args.config, channel=PRESETS[ChannelCondition(args.channel)], queue=queue)
         counts = {"windows": 0, "failed": 0, "late": 0}
         stored = False
